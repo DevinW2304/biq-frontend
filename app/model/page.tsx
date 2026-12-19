@@ -64,7 +64,7 @@ export default async function ModelPage() {
       <section style={{ padding: '56px 0 40px' }}>
         <p className="biq-mono">The BIQ model</p>
         <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '15ch' }}>
-          How a BIQ score is built
+          Methodology
         </h1>
         <p style={{ marginTop: 18, maxWidth: '62ch', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2)' }}>
           BIQ rates a player&apos;s season from 0 to 100. Each input is a percentile against the

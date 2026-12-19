@@ -15,7 +15,7 @@ import { BIQLeaderboardEntry } from '@/lib/types';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { JsonLd } from '@/components/JsonLd';
 import { StartingFive } from '@/components/StartingFive';
-import { startingFive } from '@/lib/lineup';
+import { nextInLine, startingFive } from '@/lib/lineup';
 
 export const metadata: Metadata = {
   title: { absolute: 'BIQ // Basketball Intelligence' },
@@ -77,7 +77,7 @@ export default async function HomePage() {
     >
       <JsonLd data={WEBSITE_JSON_LD} />
 
-      {/* ---------------- 1. HERO: the pitch and search | the starting five ---------------- */}
+      {/* ---------------- 1. HERO ---------------- */}
       <section className="biq-home-hero">
         <div className="biq-home-pitch">
           {season && (
@@ -107,13 +107,12 @@ export default async function HomePage() {
         </div>
 
         {five && (
-          <StartingFive slots={five.slots} dataThrough={dataThrough} />
+          <StartingFive slots={five.slots} runnersUp={nextInLine(leaders, five.slots)} dataThrough={dataThrough} />
         )}
       </section>
 
       {/* ---------------- 2. THE BOARD — top 20 ----------------
-          Ordered by rank score (the leaderboard's order), so rank score is the
-          headline number; BIQ alone would read out of order down the list. */}
+           */}
       {board.length ? (
         <section style={{ padding: '0 0 72px' }}>
           <div className="biq-board-head">

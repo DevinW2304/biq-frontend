@@ -248,7 +248,7 @@ export default async function LeaderboardPage({
       <section style={{ padding: '56px 0 40px' }}>
         <p className="biq-mono">BIQ leaderboard{season ? ` · ${season}` : ''}</p>
         <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '16ch' }}>
-          The {players.length || 25} most valuable players right now
+          Leaderboard
         </h1>
         <p style={{ marginTop: 18, maxWidth: '62ch', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2)' }}>
           Ordered by rank score: BIQ blended with how much of an offense a player carries.

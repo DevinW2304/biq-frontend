@@ -102,7 +102,7 @@ export function ComparePlayerPicker({
       >
         <div>
           <h1 className="biq-display biq-hero-size" style={{ maxWidth: '12ch' }}>
-            Build a better matchup.
+            Compare
           </h1>
 
           <p style={{ marginTop: 20, maxWidth: '52ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>

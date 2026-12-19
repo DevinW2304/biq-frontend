@@ -86,7 +86,7 @@ export default async function PlayersPage({
       <section style={{ padding: '56px 0 40px' }}>
         <p className="biq-mono">Player index{season ? ` · ${season}` : ''}</p>
         <h1 className="biq-display biq-h2-size" style={{ marginTop: 12 }}>
-          Find active NBA players
+          Players
         </h1>
         <p style={{ marginTop: 14, maxWidth: '60ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>
           Search by name, or browse every active player below. For who is playing best right now,

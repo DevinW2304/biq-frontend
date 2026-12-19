@@ -32,7 +32,7 @@ export default async function TeamsPage() {
       <section style={{ padding: '56px 0 40px' }}>
         <p className="biq-mono">Team index{season ? ` · ${season}` : ''}</p>
         <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '16ch' }}>
-          Every team, ranked by net rating
+          Teams
         </h1>
         <p style={{ marginTop: 18, maxWidth: '60ch', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2)' }}>
           Net rating is the point margin per 100 possessions.

@@ -712,6 +712,14 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 a.biq-five-row:hover .biq-five-name,
 a.biq-five-row:focus-visible .biq-five-name { text-decoration: underline; text-underline-offset: 3px; }
 
+.biq-five-caption {
+  margin-top: 14px;
+  max-width: 62ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fog);
+}
+
 @media (max-width: 640px) {
   .biq-five-court { max-width: 320px; }
 }

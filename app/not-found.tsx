@@ -14,9 +14,9 @@ export default function NotFound() {
   return (
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       <section style={{ padding: '80px 0 120px' }}>
-        <p className="biq-mono">404 · Not found</p>
+        <p className="biq-mono">404</p>
         <h1 className="biq-display biq-h2-size" style={{ marginTop: 12, maxWidth: '20ch' }}>
-          That page isn&apos;t here
+          Page not found
         </h1>
         <p style={{ marginTop: 16, maxWidth: '60ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>
           The link may be old, or the player or team id may be mistyped. Search for a player, or

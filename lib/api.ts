@@ -1,4 +1,4 @@
-import type { ModelSummary, SeasonInfo } from './types';
+import type { BIQLeaderboardEntry, ModelSummary, SeasonInfo } from './types';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
@@ -111,4 +111,16 @@ export async function fetchModelSummary(): Promise<ModelSummary | null> {
     console.error('Failed to load model summary', error);
     return null;
   }
+}
+
+/** The most players the API returns from biq-leaders. */
+export const LEADERS_LIMIT = 150;
+
+/**
+ * Every player who meets the leaderboard bar, best first. One URL for every
+ * page, so Next serves them all from one cached fetch. Fewer than
+ * LEADERS_LIMIT back means this is the whole board.
+ */
+export async function fetchLeaders(): Promise<BIQLeaderboardEntry[]> {
+  return fetchCachedJSON<BIQLeaderboardEntry[]>(`/api/players/biq-leaders?limit=${LEADERS_LIMIT}`, 300);
 }

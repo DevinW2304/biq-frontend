@@ -236,8 +236,7 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
       {/* ---------------- COVER ---------------- */}
       <section style={{ padding: '56px 0 40px' }}>
         <p className="biq-mono">
-          Team dashboard{season ? ` · ${season}` : ''}
-          {dataThrough ? ` · Games through ${dataThrough}` : ''}
+          {joinMeta(season, dataThrough ? `Through ${dataThrough}` : null)}
         </p>
 
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 24, marginTop: 28, minWidth: 0 }}>
@@ -286,7 +285,7 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
 
       {/* ---------------- PROFILE ---------------- */}
       <section style={{ padding: '40px 0' }}>
-        <SectionHeader label="Season to date" title="Team profile" />
+        <SectionHeader title="Profile" />
         <div style={{ marginTop: 24 }}>
           <RuleGrid min={300}>
             {team.stats.map((stat) => (
@@ -299,7 +298,7 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
       {/* ---------------- FOUR FACTORS ---------------- */}
       {factors.length > 0 ? (
         <section style={{ padding: '40px 0' }}>
-          <SectionHeader label="Why the ratings are what they are" title="Four factors" />
+          <SectionHeader title="Four factors" />
           <p style={{ marginTop: 20, maxWidth: '68ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
             Left: what the team does with the ball. Right: what it allows. Ranks are out of 30, and
             1st is always the good end.
@@ -311,7 +310,7 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
       {/* ---------------- SHOT PROFILE ---------------- */}
       {zones.length > 0 ? (
         <section style={{ padding: '40px 0' }}>
-          <SectionHeader label="Where the offense shoots from" title="Shot profile" />
+          <SectionHeader title="Shot profile" />
           <div style={{ marginTop: 24 }}>
             <ShotProfile zones={zones} subject="the team's" />
           </div>
@@ -321,7 +320,7 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
       {/* ---------------- LINEUPS ---------------- */}
       {lineups.length > 0 ? (
         <section style={{ padding: '40px 0' }}>
-          <SectionHeader label="Most-used five-man units" title="Lineups" />
+          <SectionHeader label="Most used" title="Lineups" />
           <p style={{ marginTop: 20, maxWidth: '68ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
             Points per 100 possessions with these five on the floor. A unit needs a few hundred
             possessions before its net rating means much.
@@ -332,7 +331,7 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
 
       {/* ---------------- ROSTER ---------------- */}
       <section style={{ padding: '40px 0 88px' }}>
-        <SectionHeader label={`${roster.length} players · most minutes first`} title="Roster" />
+        <SectionHeader label={`${roster.length} players`} title="Roster" />
         {roster.length > 0 ? (
           <Roster roster={roster} />
         ) : (

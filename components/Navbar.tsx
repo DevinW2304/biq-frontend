@@ -63,7 +63,7 @@ const navLinks: NavLink[] = [
   { href: '/leaderboard',             label: 'Leaderboard', external: false },
   { href: '/teams',                   label: 'Teams',       external: false },
   { href: '/compare?a=2544&b=201939', label: 'Compare',     external: false },
-  { href: '/model',                   label: 'Model',       external: false },
+  { href: '/model',                   label: 'Methodology', external: false },
   { href: 'https://biq-coach.vercel.app', label: 'HoopCoach', external: true },
 ];
 

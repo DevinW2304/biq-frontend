@@ -20,6 +20,7 @@
   --key: #6b8cff;          /* the accent: verdicts, gauges, links, focus */
   --key-deep: #93abff;     /* accent hover (brighter on dark) */
   --key-tint: #1f2540;     /* tier chips, selected states */
+  --key-wash: #191b21;     /* the sorted table column: 7% key over paper, opaque so a pinned header hides the rows under it */
   --key-fill: #3358e6;     /* solid buttons and tags, under white text */
   --key-fill-hover: #2546c8; /* their hover */
   --up: #4cc38a;           /* positive signed values only */
@@ -511,6 +512,27 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 }
 .biq-table tbody tr { transition: background 0.15s ease; }
 .biq-table tbody tr:hover { background: var(--panel); }
+
+/* Row headers read like the cells beside them, not like the column heads. */
+.biq-table tbody th.biq-row-head {
+  border-bottom-color: var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The column a table is sorted by, lightly tinted down its length. */
+.biq-table .is-sorted { background: var(--key-wash); }
+
+/* A long board: the header row stays in view while the rows scroll in their
+   own box, and the player column stays put while the stats scroll sideways. */
+.biq-table-board { max-height: min(78vh, 960px); overflow: auto; }
+.biq-table-board thead th { position: sticky; top: 0; z-index: 2; background: var(--paper); }
+.biq-table-board .biq-sticky-col { position: sticky; left: 0; z-index: 1; background: var(--paper); }
+.biq-table-board thead .biq-sticky-col { z-index: 3; }
+.biq-table-board tbody tr:hover .biq-sticky-col { background: var(--panel); }
 
 /* ---- focus ------------------------------------------------------------- */
 

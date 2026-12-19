@@ -7,7 +7,7 @@ export const revalidate = 300;
 
 import Link from 'next/link';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { fetchCachedJSON, fetchCurrentSeason, fetchModelSummary } from '@/lib/api';
+import { fetchCurrentSeason, fetchLeaders, fetchModelSummary } from '@/lib/api';
 import { describeGate } from '@/lib/model';
 import { pageMetadata } from '@/lib/site';
 import { BIQLeaderboardEntry } from '@/lib/types';
@@ -31,6 +31,8 @@ const VIEWS = [
 ] as const;
 
 type ViewKey = (typeof VIEWS)[number]['key'];
+
+const STACK_SIZE = 25;
 
 function parseView(value: string | undefined): ViewKey {
   // "stacked" was the card stack's old key; keep old links working.
@@ -144,7 +146,8 @@ function SortHeader({
     <th
       scope="col"
       aria-sort={active ? (dir === 'desc' ? 'descending' : 'ascending') : 'none'}
-      style={{ textAlign: align }}
+      className={active ? 'is-sorted' : undefined}
+      style={{ textAlign: align, paddingLeft: align === 'right' ? 14 : undefined }}
     >
       <Link href={href} scroll={false} className={`biq-sort${active ? ' is-active' : ''}`}>
         {column.label}
@@ -176,12 +179,12 @@ function TableView({
     });
 
   return (
-    <div className="biq-table-scroll" style={{ marginTop: 16 }}>
+    <div className="biq-table-scroll biq-table-board" style={{ marginTop: 16 }}>
       <table className="biq-table" style={{ minWidth: 980 }}>
         <thead>
           <tr>
             <th scope="col">#</th>
-            <th scope="col">Player</th>
+            <th scope="col" className="biq-sticky-col">Player</th>
             <th scope="col">Team</th>
             <SortHeader column={RANK_COLUMN} sort={column.key} dir={dir} align="left" />
             {TABLE_COLUMNS.map((c) => (
@@ -194,13 +197,13 @@ function TableView({
           {rows.map(({ player, rank }) => (
             <tr key={player.id}>
               <td className="biq-rank">{String(rank).padStart(2, '0')}</td>
-              <td>
+              <td className="biq-sticky-col">
                 <Link href={`/players/${player.id}`} className="biq-link" style={{ fontFamily: 'var(--font-body)', fontWeight: 600 }}>
                   {player.name}
                 </Link>
               </td>
               <td>{player.team}</td>
-              <td style={{ minWidth: 150 }}>
+              <td className={column.key === 'rank' ? 'is-sorted' : undefined} style={{ minWidth: 150 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span className="biq-signal" style={{ fontWeight: 600, width: '3.5ch' }}>
                     {player.biqRankScore.toFixed(1)}
@@ -213,7 +216,8 @@ function TableView({
               {TABLE_COLUMNS.map((c) => (
                 <td
                   key={c.key}
-                  style={{ textAlign: 'right', fontWeight: c.key === column.key ? 600 : undefined }}
+                  className={c.key === column.key ? 'is-sorted' : undefined}
+                  style={{ textAlign: 'right', paddingLeft: 14, fontWeight: c.key === column.key ? 600 : undefined }}
                 >
                   {c.value(player).toFixed(1)}
                 </td>
@@ -237,16 +241,19 @@ export default async function LeaderboardPage({
   const view = parseView(searchParams?.view);
 
   const [players, season, model] = await Promise.all([
-    fetchCachedJSON<BIQLeaderboardEntry[]>('/api/players/biq-leaders?limit=25', 300),
+    fetchLeaders(),
     fetchCurrentSeason(),
     fetchModelSummary(),
   ]);
+
+  // The card stack shows one player at a time; past 25 it is a long swipe.
+  const stacked = players.slice(0, STACK_SIZE);
 
   return (
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- COVER ---------------- */}
       <section style={{ padding: '56px 0 40px' }}>
-        <p className="biq-mono">BIQ leaderboard{season ? ` · ${season}` : ''}</p>
+        {season ? <p className="biq-mono">{season}</p> : null}
         <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '16ch' }}>
           Leaderboard
         </h1>
@@ -267,8 +274,7 @@ export default async function LeaderboardPage({
       {/* ---------------- THE BOARD ---------------- */}
       <section style={{ padding: '0 0 88px' }}>
         <SectionHeader
-          label={`${players.length} qualified players`}
-          title="Rankings"
+          title={view === 'stacked' && stacked.length ? `Top ${stacked.length}` : `${players.length} qualified`}
           action={<ViewSwitch active={view} />}
         />
 
@@ -292,7 +298,7 @@ export default async function LeaderboardPage({
           <ListView players={players} />
         ) : (
           <div style={{ marginTop: 24 }}>
-            <StackedLeaderboard players={players} />
+            <StackedLeaderboard players={stacked} />
           </div>
         )}
       </section>

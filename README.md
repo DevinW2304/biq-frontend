@@ -14,9 +14,9 @@ The frontend for [BIQ](https://biq-mind.vercel.app), a site that rates NBA playe
 | Route | What's on it | API calls |
 |---|---|---|
 | `/` | Search, BIQ's starting five, the top 20 by rank score, a scrolling ticker | `/api/season`, `/api/players/biq-leaders` |
-| `/leaderboard` | The full board as a ranked list, a sortable table or an interactive card stack | `/api/players/biq-leaders`, `/api/model` |
+| `/leaderboard` | Every qualified player as a ranked list or a sortable table, or the top 25 as an interactive card stack | `/api/players/biq-leaders`, `/api/model` |
 | `/players` | Every active player A–Z, or search results with matching teams listed first | `/api/players`, `/api/teams/search` |
-| `/players/[id]` | BIQ and its breakdown, leaderboard position, stats with percentiles, per-100 stats, shot profile, on/off, recent trend, splits, game log | `/api/players/{id}`, `/api/players/biq-leaders` |
+| `/players/[id]` | BIQ by season and its breakdown, leaderboard position, similar players, stats with percentiles, per-100 stats, shot profile, on/off, recent trend, splits, game log | `/api/players/{id}`, `/api/players/biq-leaders` |
 | `/teams` | Every team ordered by net rating, with search and a conference filter | `/api/teams/leaders` |
 | `/teams/[id]` | Record and ratings, four factors, shot profile, top lineups, roster | `/api/teams/{id}` |
 | `/compare` | Two players side by side, with who's ahead on each stat | `/api/compare`, `/api/players/biq-leaders` |

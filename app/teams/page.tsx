@@ -30,7 +30,7 @@ export default async function TeamsPage() {
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- COVER ---------------- */}
       <section style={{ padding: '56px 0 40px' }}>
-        <p className="biq-mono">Team index{season ? ` · ${season}` : ''}</p>
+        {season ? <p className="biq-mono">{season}</p> : null}
         <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '16ch' }}>
           Teams
         </h1>
@@ -41,7 +41,7 @@ export default async function TeamsPage() {
 
       {/* ---------------- THE LIST ---------------- */}
       <section style={{ padding: '0 0 88px' }}>
-        <SectionHeader label="Net rating, best first" title={teams ? `All ${ranked.length} teams` : 'Teams'} />
+        <SectionHeader label="By net rating" title={teams ? `All ${ranked.length}` : 'Teams'} />
         {teams ? (
           <TeamIndex teams={ranked} />
         ) : (

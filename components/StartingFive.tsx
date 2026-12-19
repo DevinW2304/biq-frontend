@@ -67,7 +67,7 @@ export function StartingFive({
     <figure className="biq-five" aria-labelledby="biq-five-title">
       <div className="biq-five-head">
         <h2 id="biq-five-title" className="biq-display biq-five-title">
-          The starting five
+          Starting five
         </h2>
         {dataThrough && <span className="biq-five-date">Through {dataThrough}</span>}
       </div>

@@ -105,7 +105,7 @@ export function SectionHeader({
   action,
   className = '',
 }: {
-  label: string;
+  label?: string;
   title: string;
   action?: ReactNode;
   className?: string;
@@ -122,7 +122,7 @@ export function SectionHeader({
         }}
       >
         <div>
-          <p className="biq-mono">{label}</p>
+          {label ? <p className="biq-mono">{label}</p> : null}
           <h2 className="biq-display biq-h2-size" style={{ marginTop: 6 }}>
             {title}
           </h2>

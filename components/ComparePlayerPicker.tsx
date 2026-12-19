@@ -90,7 +90,7 @@ export function ComparePlayerPicker({
 
   return (
     <section style={{ padding: '56px 0 0', borderBottom: '1px solid var(--line)' }}>
-      <p className="biq-mono">Player comparison{season ? ` · ${season}` : ''}</p>
+      {season ? <p className="biq-mono">{season}</p> : null}
 
       <div
         style={{

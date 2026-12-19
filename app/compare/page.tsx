@@ -5,7 +5,7 @@
 export const revalidate = 300;
 
 import Link from 'next/link';
-import { fetchCachedJSON, fetchCurrentSeason } from '@/lib/api';
+import { fetchCachedJSON, fetchCurrentSeason, fetchLeaders } from '@/lib/api';
 import { pageMetadata } from '@/lib/site';
 import { BIQLeaderboardEntry, CompareResponse, ComparePlayerCard } from '@/lib/types';
 import { LowSampleMark, MeterBar, ScoreMeter } from '@/components/biq/BiqKit';
@@ -172,7 +172,7 @@ export default async function ComparePage({
 
   let leaders: BIQLeaderboardEntry[] = [];
   try {
-    leaders = await fetchCachedJSON<BIQLeaderboardEntry[]>('/api/players/biq-leaders?limit=25', 300);
+    leaders = await fetchLeaders();
   } catch (error) {
     console.error('Failed to load leaders for matchups', error);
   }
@@ -254,7 +254,7 @@ export default async function ComparePage({
           rather than an empty page under the picker. */}
       {!playerA && !playerB ? (
         <section style={{ padding: '8px 0 88px' }}>
-          <p className="biq-mono">Close races on the leaderboard</p>
+          <p className="biq-mono">Close races</p>
           <MatchupLinks matchups={matchups} />
         </section>
       ) : null}

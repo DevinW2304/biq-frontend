@@ -78,13 +78,13 @@ export default async function PlayersPage({
   const showPlayers = !(q && teams.length && total === 0);
   const countLine = q
     ? `${total} active player${total === 1 ? '' : 's'} found`
-    : `${total} active players, A–Z`;
+    : `${total} players · A–Z`;
 
   return (
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- SEARCH ---------------- */}
       <section style={{ padding: '56px 0 40px' }}>
-        <p className="biq-mono">Player index{season ? ` · ${season}` : ''}</p>
+        {season ? <p className="biq-mono">{season}</p> : null}
         <h1 className="biq-display biq-h2-size" style={{ marginTop: 12 }}>
           Players
         </h1>
@@ -131,7 +131,7 @@ export default async function PlayersPage({
         <section style={{ padding: '0 0 88px' }}>
           <SectionHeader
             label={countLine}
-            title={q ? (teams.length ? `Players matching “${q}”` : `Results for “${q}”`) : 'All active players'}
+            title={q ? (teams.length ? `Players matching “${q}”` : `Results for “${q}”`) : 'Active players'}
           />
 
           <ol className="biq-ledger">

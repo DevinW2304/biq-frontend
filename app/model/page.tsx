@@ -62,7 +62,7 @@ export default async function ModelPage() {
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- COVER ---------------- */}
       <section style={{ padding: '56px 0 40px' }}>
-        <p className="biq-mono">The BIQ model</p>
+        <p className="biq-mono">BIQ</p>
         <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '15ch' }}>
           Methodology
         </h1>
@@ -90,7 +90,7 @@ export default async function ModelPage() {
         <>
           {/* ---------------- STEP 1: BIQ ---------------- */}
           <section style={{ padding: '40px 0' }}>
-            <SectionHeader label={`Step 1 · ${components.length} weighted inputs`} title="The BIQ score" />
+            <SectionHeader label={`${components.length} inputs`} title="BIQ score" />
             <p style={{ marginTop: 20, maxWidth: '64ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>
               Engine, impact and efficiency carry most of the weight. Players who have missed many
               games take a small reduction on top.
@@ -100,7 +100,7 @@ export default async function ModelPage() {
 
           {/* ---------------- STEP 2: RANK SCORE ---------------- */}
           <section id="rank-score" className="biq-anchor" style={{ padding: '40px 0' }}>
-            <SectionHeader label="Step 2 · What orders the board" title="Rank score" />
+            <SectionHeader title="Rank score" />
             <p style={{ marginTop: 20, maxWidth: '64ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>
               Rank score blends BIQ with two measures of how much offense a player carries. Players
               elite at scoring, creating and efficiency at once get a bonus; big volume without the
@@ -111,7 +111,7 @@ export default async function ModelPage() {
 
           {/* ---------------- TIERS ---------------- */}
           <section style={{ padding: '40px 0' }}>
-            <SectionHeader label="What a score means" title="Tiers" />
+            <SectionHeader title="Tiers" />
             <ol className="biq-ledger" style={{ marginTop: 12 }}>
               {tiers.map((tier, index) => {
                 const ceiling = index === 0 ? 100 : tiers[index - 1].minScore;
@@ -135,7 +135,7 @@ export default async function ModelPage() {
 
           {/* ---------------- LIMITS ---------------- */}
           <section style={{ padding: '40px 0' }}>
-            <SectionHeader label="What it can't see" title="What BIQ leaves out" />
+            <SectionHeader title="Limits" />
             <ul className="biq-ledger" style={{ marginTop: 12 }}>
               {LEAVES_OUT.map(([title, detail]) => (
                 <li key={title} className="biq-row" style={{ padding: '14px 8px' }}>
@@ -153,7 +153,7 @@ export default async function ModelPage() {
 
           {/* ---------------- QUALIFICATION ---------------- */}
           <section style={{ padding: '40px 0 88px' }}>
-            <SectionHeader label="Who gets ranked" title="Qualifying for the board" />
+            <SectionHeader title="Qualifying" />
             <p style={{ marginTop: 20, maxWidth: '64ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>
               The leaderboard ranks players with {describeGate(model)}. Everyone else still gets a
               profile and a BIQ score.

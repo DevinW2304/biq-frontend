@@ -154,6 +154,16 @@ export type SimilarPlayer = {
   difference: number;
 };
 
+/** His BIQ in one season, scored against that season's rotation players. */
+export type BIQSeason = {
+  season: string;
+  team: string;
+  gamesPlayed: number;
+  biqScore: number;
+  biqPercentile?: number | null;
+  lowSample?: boolean;
+};
+
 export type PlayerProfile = {
   id: number;
   name: string;
@@ -188,6 +198,9 @@ export type PlayerProfile = {
   biqPercentile?: number | null;
   /** Closest component profiles first; empty or absent when unrated. */
   similarPlayers?: SimilarPlayer[];
+  /** His BIQ in each stored season, oldest first, ending with this one.
+   *  Empty or absent when unrated or from older API responses. */
+  biqHistory?: BIQSeason[];
 };
 
 export type TeamSearchResult = {

@@ -1,4 +1,4 @@
-// app/page.tsx — the homepage: the headline and search beside BIQ's starting
+// app/page.tsx — the homepage: the title and search beside BIQ's starting
 // five, then the top 20, the ticker, and a link to how BIQ works. Server
 // component, fetchCachedJSON, revalidate 300.
 
@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 import { PlayerSearchBar } from '@/components/PlayerSearchBar';
 import { BiqTicker } from '@/components/BiqTicker';
-import { fetchCachedJSON, fetchSeasonInfo } from '@/lib/api';
+import { fetchLeaders, fetchSeasonInfo } from '@/lib/api';
 import { formatShortDate } from '@/lib/format';
 import { BIQLeaderboardEntry } from '@/lib/types';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -43,20 +43,13 @@ const WEBSITE_JSON_LD = {
   },
 };
 
-/**
- * Every player who meets the leaderboard bar, best first. The starting five is
- * picked from all of them; a backend from before the cap went to 150 answers
- * that with a 422, so fall back to the top 25 rather than an empty page.
- */
 async function loadLeaders(): Promise<BIQLeaderboardEntry[]> {
-  for (const limit of [150, 25]) {
-    try {
-      return await fetchCachedJSON<BIQLeaderboardEntry[]>(`/api/players/biq-leaders?limit=${limit}`, 300);
-    } catch (error) {
-      console.error(`Failed to load the homepage leaders (limit ${limit})`, error);
-    }
+  try {
+    return await fetchLeaders();
+  } catch (error) {
+    console.error('Failed to load the homepage leaders', error);
+    return [];
   }
-  return [];
 }
 
 export default async function HomePage() {
@@ -86,10 +79,12 @@ export default async function HomePage() {
               {dataThrough ? `, through games of ${dataThrough}` : ''}
             </p>
           )}
-          <h1 className="biq-display biq-home-headline">One number for what a player is worth.</h1>
+          <h1 className="biq-display biq-home-headline">NBA player ratings</h1>
           <p className="biq-home-dek">
-            BIQ blends workload, creation, efficiency, impact and availability into one current-season
-            score, and shows its work.
+            BIQ rates each player&apos;s season from 0 to 100.{' '}
+            <Link href="/model" className="biq-link" style={{ whiteSpace: 'nowrap' }}>
+              How it works
+            </Link>
           </p>
 
           <div style={{ maxWidth: 460, marginTop: 4 }}>
@@ -117,7 +112,7 @@ export default async function HomePage() {
         <section style={{ padding: '0 0 72px' }}>
           <div className="biq-board-head">
             <h2 id="biq-board-label" className="biq-display biq-board-title">
-              The top {board.length} by rank score
+              Top {board.length}
             </h2>
             <Link href="/leaderboard" className="biq-home-link">
               Full leaderboard

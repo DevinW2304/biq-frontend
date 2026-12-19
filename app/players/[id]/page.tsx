@@ -6,11 +6,12 @@ export const revalidate = 300;
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ApiError, fetchCachedJSON, fetchSeasonInfo } from '@/lib/api';
+import { ApiError, fetchCachedJSON, fetchLeaders, fetchSeasonInfo, LEADERS_LIMIT } from '@/lib/api';
 import { firstShowing, formatShortDate, formatSigned, isLowSample, isRated, joinMeta, knownPosition, percentileLabel, signedColor, teamLabel } from '@/lib/format';
 import { BIQLeaderboardEntry, OnOffSplit, PlayerProfile } from '@/lib/types';
 import { LowSampleMark, MeterBar, ScoreMeter, SectionHeader } from '@/components/biq/BiqKit';
 import { SimilarPlayers } from '@/components/biq/SimilarPlayers';
+import { BiqSeasons } from '@/components/biq/BiqSeasons';
 import { ShotProfile } from '@/components/biq/ShotProfile';
 import { SubjectPhoto } from '@/components/biq/SubjectPhoto';
 import { RuleGrid, StatCell } from '@/components/biq/StatGrid';
@@ -112,13 +113,13 @@ export default async function PlayerPage({ params }: { params: { id: string } })
     },
   };
 
-  // Where the player sits on the leaderboard, read from the same cached top-25
+  // Where the player sits on the leaderboard, read from the same cached
   // fetch the homepage and leaderboard use. The board is ordered by rank
   // score, not BIQ, so without this a reader arriving from it sees a
   // different number here with nothing tying the two together.
   let leaders: BIQLeaderboardEntry[] = [];
   try {
-    leaders = await fetchCachedJSON<BIQLeaderboardEntry[]>('/api/players/biq-leaders?limit=25', 300);
+    leaders = await fetchLeaders();
   } catch (error) {
     console.error('Failed to load leaderboard for profile rank', error);
   }
@@ -153,10 +154,12 @@ export default async function PlayerPage({ params }: { params: { id: string } })
 
   // Jump links for a page that runs ~17 phone screens. Only sections that
   // will actually render are listed.
+  const history = rated ? player.biqHistory ?? [] : [];
   const shotsShown = Boolean(advanced?.shotProfile.some((zone) => zone.attempts > 0));
   const jumpLinks = [
     ...(analyticsBlocks.length ? [{ id: 'analytics', label: 'Analytics' }] : []),
     { id: 'topline', label: 'Topline' },
+    ...(history.length > 1 ? [{ id: 'seasons', label: 'By season' }] : []),
     { id: 'breakdown', label: 'Breakdown' },
     ...(similar.length ? [{ id: 'similar', label: 'Similar' }] : []),
     ...(advanced ? [{ id: 'per100', label: 'Per 100' }, { id: 'efficiency', label: 'Efficiency' }] : []),
@@ -174,8 +177,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
       {/* ---------------- COVER ---------------- */}
       <section style={{ padding: '56px 0 40px' }}>
         <p className="biq-mono">
-          Player profile{season ? ` · Evaluated ${season} season` : ''}
-          {dataThrough ? ` · Games through ${dataThrough}` : ''}
+          {joinMeta(season, dataThrough ? `Through ${dataThrough}` : null)}
         </p>
 
         <div
@@ -235,8 +237,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
                 </Link>
               ) : leaders.length ? (
                 <Link href="/leaderboard" className="biq-link">
-                  {/* Off the board can mean not yet qualified, not just ranked lower. */}
-                  Not on the top-{leaders.length} leaderboard
+                  {leaders.length < LEADERS_LIMIT ? 'Not qualified for the leaderboard' : `Not in the top ${LEADERS_LIMIT}`}
                 </Link>
               ) : null}
             </p>
@@ -305,7 +306,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
         {/* ---------------- ANALYTICS — first, it's what people come for ---------------- */}
         {analyticsBlocks.length ? (
           <section id="analytics" className="biq-anchor" style={{ padding: '40px 0' }}>
-            <SectionHeader label="Shooting, workload and recent form" title="Analytics" />
+            <SectionHeader title="Analytics" />
             {analyticsBlocks.map((block) => (
               <div key={block.title} style={{ marginTop: 32 }}>
                 <p className="biq-mono biq-signal" style={{ marginBottom: 14 }}>{block.title}</p>
@@ -321,7 +322,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
 
         {/* ---------------- TOPLINE ---------------- */}
         <section id="topline" className="biq-anchor" style={{ padding: '40px 0' }}>
-          <SectionHeader label="Core season indicators" title="Topline" />
+          <SectionHeader title="Topline" />
           <div style={{ marginTop: 24 }}>
             <RuleGrid min={300}>
               {toplineStats.map((stat) => (
@@ -331,9 +332,17 @@ export default async function PlayerPage({ params }: { params: { id: string } })
           </div>
         </section>
 
+        {/* ---------------- BIQ BY SEASON ---------------- */}
+        {history.length > 1 ? (
+          <section id="seasons" className="biq-anchor" style={{ padding: '40px 0' }}>
+            <SectionHeader title="BIQ by season" />
+            <BiqSeasons seasons={history} />
+          </section>
+        ) : null}
+
         {/* ---------------- BIQ BREAKDOWN ---------------- */}
         <section id="breakdown" className="biq-anchor" style={{ padding: '40px 0' }}>
-          <SectionHeader label="Component scores" title="BIQ breakdown" />
+          <SectionHeader title="BIQ breakdown" />
           <p style={{ marginTop: 20, maxWidth: '64ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
             Each component is a percentile against rotation players, 0 to 100. The weight is its share
             of BIQ.
@@ -366,7 +375,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
         {/* ---------------- SIMILAR PLAYERS ---------------- */}
         {similar.length ? (
           <section id="similar" className="biq-anchor" style={{ padding: '40px 0' }}>
-            <SectionHeader label="Closest component profiles" title="Plays like" />
+            <SectionHeader title="Similar players" />
             <p style={{ marginTop: 20, maxWidth: '64ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
               Matched on seven component scores, closest first. A loose match means no one plays much
               like him.
@@ -382,7 +391,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
           <>
             <section id="per100" className="biq-anchor" style={{ padding: '40px 0' }}>
               <SectionHeader
-                label={`Pace and minutes removed · ${advanced.possessions.toLocaleString('en-US')} possessions on the floor`}
+                label={`${advanced.possessions.toLocaleString('en-US')} possessions`}
                 title="Per 100 possessions"
               />
               <p style={{ marginTop: 20, maxWidth: '68ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
@@ -401,7 +410,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
             </section>
 
             <section id="efficiency" className="biq-anchor" style={{ padding: '40px 0' }}>
-              <SectionHeader label="How the points and possessions come" title="Efficiency and role" />
+              <SectionHeader title="Efficiency" />
               <div style={{ marginTop: 24 }}>
                 <RuleGrid min={260}>
                   {efficiencyStats.map((stat) => (
@@ -413,7 +422,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
 
             {advanced.shotProfile.some((zone) => zone.attempts > 0) ? (
               <section id="shots" className="biq-anchor" style={{ padding: '40px 0' }}>
-                <SectionHeader label="Where the shots come from, and how they fall" title="Shot profile" />
+                <SectionHeader title="Shot profile" />
                 <div style={{ marginTop: 24 }}>
                   <ShotProfile zones={advanced.shotProfile} />
                 </div>
@@ -422,7 +431,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
 
             {advanced.onOff ? (
               <section id="onoff" className="biq-anchor" style={{ padding: '40px 0' }}>
-                <SectionHeader label="Team results with and without him" title="On / off" />
+                <SectionHeader title="On / off" />
                 <p style={{ marginTop: 20, maxWidth: '68ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
                   Net rating is the point margin per 100 possessions. On/off leans heavily on who he plays
                   with and who replaces him, so read it as context, not a verdict.
@@ -437,7 +446,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
 
         {/* ---------------- RECENT TREND ---------------- */}
         <section id="trend" className="biq-anchor" style={{ padding: '40px 0' }}>
-          <SectionHeader label="Last 10 games · Points" title="Recent trend" />
+          <SectionHeader label="Points" title="Last 10 games" />
           <div className="biq-card" style={{ marginTop: 24, padding: 24 }}>
             <TrendBars data={player.recentTrend ?? []} />
           </div>
@@ -445,7 +454,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
 
         {/* ---------------- SPLITS ---------------- */}
         <section id="splits" className="biq-anchor" style={{ padding: '40px 0' }}>
-          <SectionHeader label="Situational production" title="Splits" />
+          <SectionHeader title="Splits" />
           <div style={{ marginTop: 24 }}>
             <RuleGrid min={180}>
               {(player.splits ?? []).map((split) => (

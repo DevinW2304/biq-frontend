@@ -91,3 +91,30 @@ export function teamLabel(player: { team: string; onRoster?: boolean }): string 
 export function isRated(player: { rated?: boolean; gamesPlayed?: number }): boolean {
   return player.rated !== false && player.gamesPlayed !== 0;
 }
+
+/** Whether to mark a BIQ as resting on a small sample. Only a real grade is
+ *  marked; an unrated player shows "Not yet rated" instead. */
+export function isLowSample(player: { rated?: boolean; gamesPlayed?: number; biqLowSample?: boolean }): boolean {
+  return player.biqLowSample === true && isRated(player);
+}
+
+/** Tooltip and screen-reader text for the low-sample mark. */
+export const LOW_SAMPLE_NOTE = 'Built on few games or minutes so far, so this score will still move.';
+
+/** "87th percentile"; the scale runs from the 1st to the 99th ("100th
+ *  percentile" isn't a thing). Null when there is no rank. */
+export function percentileLabel(value: number | null | undefined): string | null {
+  if (value == null || !Number.isFinite(value)) return null;
+  return `${ordinal(Math.min(99, Math.max(1, Math.round(value))))} percentile`;
+}
+
+/**
+ * How close a similar player is, in words. The gap is the typical difference
+ * across the style components, in percentile points: the closest match is
+ * usually about 11 apart, and two random rotation players about 33.
+ */
+export function matchLabel(difference: number): string {
+  if (difference <= 10) return 'Very close match';
+  if (difference <= 16) return 'Close match';
+  return 'Loose match';
+}

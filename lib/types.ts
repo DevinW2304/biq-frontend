@@ -142,6 +142,18 @@ export type PlayerAdvanced = {
   onOff?: OnOffSplit | null;
 };
 
+/** A rotation player whose BIQ components look like the profiled player's. */
+export type SimilarPlayer = {
+  id: number;
+  name: string;
+  team: string;
+  biqScore: number;
+  biqTier: string;
+  biqLowSample?: boolean;
+  /** Typical gap across the style components, in percentile points; 0 is identical. */
+  difference: number;
+};
+
 export type PlayerProfile = {
   id: number;
   name: string;
@@ -169,6 +181,13 @@ export type PlayerProfile = {
   /** False when BIQ couldn't grade him (no season stats yet): biqScore is a
    *  placeholder then. Absent from older API responses. */
   rated?: boolean;
+  /** True when the score rests on too few games or minutes to settle (see
+   *  ModelSummary.lowSampleGames). Absent from older API responses. */
+  biqLowSample?: boolean;
+  /** Where his BIQ ranks among this season's rotation players, 0-100. */
+  biqPercentile?: number | null;
+  /** Closest component profiles first; empty or absent when unrated. */
+  similarPlayers?: SimilarPlayer[];
 };
 
 export type TeamSearchResult = {
@@ -189,6 +208,8 @@ export type TeamRosterPlayer = {
   minutes?: number | null;
   points?: number | null;
   biqScore?: number | null;
+  /** As on PlayerProfile: the score rests on a small sample. */
+  biqLowSample?: boolean;
   onOffDiff?: number | null;
 };
 
@@ -264,6 +285,9 @@ export type ComparePlayerCard = {
   biqScore: number;
   biqTier: string;
   recentFormScore: number | null;
+  /** As on PlayerProfile; absent from older API responses. */
+  rated?: boolean;
+  biqLowSample?: boolean;
 };
 
 export type CompareResponse = {
@@ -289,4 +313,12 @@ export type ModelSummary = {
   minGamesFullSeason: number;
   gamesIntoSeason: number;
   minMinutes: number;
+  /**
+   * Below either bar a BIQ is marked low sample. Scaled to the season so far
+   * like minGames; absent from older API responses.
+   */
+  lowSampleGames?: number;
+  lowSampleMinutes?: number;
+  lowSampleGamesFullSeason?: number;
+  lowSampleMinutesFullSeason?: number;
 };

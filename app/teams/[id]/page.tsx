@@ -5,9 +5,10 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ApiError, fetchCachedJSON, fetchSeasonInfo } from '@/lib/api';
-import { formatPct, formatShortDate, formatSigned, joinMeta, knownPosition, ordinal, signedColor } from '@/lib/format';
+import { formatPct, formatShortDate, formatSigned, isLowSample, joinMeta, knownPosition, LOW_SAMPLE_NOTE, ordinal, signedColor } from '@/lib/format';
 import { pageMetadata } from '@/lib/site';
 import { TeamFactor, TeamLineup, TeamProfile, TeamRosterPlayer } from '@/lib/types';
+import { InfoTip } from '@/components/biq/InfoTip';
 import { MeterBar, SectionHeader } from '@/components/biq/BiqKit';
 import { ShotProfile } from '@/components/biq/ShotProfile';
 import { RuleGrid, StatCell } from '@/components/biq/StatGrid';
@@ -43,9 +44,10 @@ function FourFactors({ factors }: { factors: TeamFactor[] }) {
         </thead>
         <tbody>
           {factors.map((factor) => (
-            <tr key={factor.key} title={factor.description}>
-              <th scope="row" style={{ borderBottom: '1px solid var(--line)', color: 'var(--ink)' }}>
+            <tr key={factor.key}>
+              <th scope="row" style={{ borderBottom: '1px solid var(--line)', color: 'var(--ink)', whiteSpace: 'nowrap' }}>
                 {factor.label}
+                {factor.description ? <InfoTip label={`About ${factor.label}`}>{factor.description}</InfoTip> : null}
               </th>
               <td className="biq-col-num" style={{ fontWeight: 600 }}>{factorValue(factor, factor.offense)}</td>
               <td className="biq-col-num"><Rank rank={factor.offenseRank} /></td>
@@ -106,6 +108,7 @@ function Lineups({ lineups }: { lineups: TeamLineup[] }) {
 
 function Roster({ roster }: { roster: TeamRosterPlayer[] }) {
   const hasOnOff = roster.some((player) => player.onOffDiff != null);
+  const anyLowSample = roster.some((player) => player.biqScore != null && isLowSample(player));
   return (
     <div className="biq-table-scroll" style={{ marginTop: 24 }}>
       <table className="biq-table biq-table-fit" style={{ minWidth: 720 }}>
@@ -123,6 +126,7 @@ function Roster({ roster }: { roster: TeamRosterPlayer[] }) {
         <tbody>
           {roster.map((player) => {
             const played = (player.gamesPlayed ?? 0) > 0;
+            const lowSample = player.biqScore != null && isLowSample(player);
             const detail = joinMeta(player.number ? `#${player.number}` : '', knownPosition(player.position));
             return (
               <tr key={player.id}>
@@ -143,9 +147,18 @@ function Roster({ roster }: { roster: TeamRosterPlayer[] }) {
                 {/* Every BIQ score on the site is a number with its gauge. */}
                 <td className="biq-score-cell">
                   {player.biqScore != null ? (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ width: '3.5ch', fontWeight: 600, color: 'var(--key)' }}>
+                    <span
+                      style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+                      title={lowSample ? LOW_SAMPLE_NOTE : undefined}
+                    >
+                      <span style={{ width: '4.5ch', fontWeight: 600, color: lowSample ? 'var(--fog)' : 'var(--key)' }}>
                         {player.biqScore.toFixed(1)}
+                        {lowSample ? (
+                          <>
+                            <span aria-hidden="true">*</span>
+                            <span className="biq-sr-only"> (small sample)</span>
+                          </>
+                        ) : null}
                       </span>
                       <span className="biq-hide-sm" style={{ flex: 1 }}>
                         <MeterBar value={player.biqScore} />
@@ -168,6 +181,11 @@ function Roster({ roster }: { roster: TeamRosterPlayer[] }) {
           })}
         </tbody>
       </table>
+      {anyLowSample ? (
+        <p className="biq-mono" style={{ marginTop: 12, fontSize: 11, color: 'var(--fog)' }}>
+          * Small sample: few games or minutes so far, so the score will still move.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -283,10 +301,8 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
         <section style={{ padding: '40px 0' }}>
           <SectionHeader label="Why the ratings are what they are" title="Four factors" />
           <p style={{ marginTop: 20, maxWidth: '68ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
-            A rating comes down to four things: making shots, keeping the ball, getting second
-            chances and getting to the line. The left side is what this team does with the ball, the
-            right side what it allows. Ranks are out of the league&apos;s 30 teams, and 1st is always
-            the good end.
+            Left: what the team does with the ball. Right: what it allows. Ranks are out of 30, and
+            1st is always the good end.
           </p>
           <FourFactors factors={factors} />
         </section>
@@ -307,8 +323,8 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
         <section style={{ padding: '40px 0' }}>
           <SectionHeader label="Most-used five-man units" title="Lineups" />
           <p style={{ marginTop: 20, maxWidth: '68ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
-            Ratings are points per 100 possessions with these five on the floor. Lineup samples are
-            small; a unit needs a few hundred possessions before its net rating says much.
+            Points per 100 possessions with these five on the floor. A unit needs a few hundred
+            possessions before its net rating means much.
           </p>
           <Lineups lineups={lineups} />
         </section>

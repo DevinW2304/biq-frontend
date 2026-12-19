@@ -4,10 +4,13 @@ import {
   formatPct,
   formatShortDate,
   formatSigned,
+  isLowSample,
   isRated,
   joinMeta,
   knownPosition,
+  matchLabel,
   ordinal,
+  percentileLabel,
   teamLabel,
 } from './format';
 
@@ -65,6 +68,15 @@ describe('labels', () => {
     expect(isRated({ gamesPlayed: 0 })).toBe(false);
     expect(isRated({ rated: true, gamesPlayed: 12 })).toBe(true);
   });
+
+  it('marks a low-sample score only when there is a real score to mark', () => {
+    expect(isLowSample({ biqLowSample: true, gamesPlayed: 3 })).toBe(true);
+    expect(isLowSample({ biqLowSample: false, gamesPlayed: 3 })).toBe(false);
+    // Older API responses carry no flag.
+    expect(isLowSample({ gamesPlayed: 3 })).toBe(false);
+    // An unrated player shows "Not yet rated", not a low-sample score.
+    expect(isLowSample({ biqLowSample: true, rated: false })).toBe(false);
+  });
 });
 
 describe('firstShowing', () => {
@@ -75,5 +87,24 @@ describe('firstShowing', () => {
       { label: '3PA rate' },
     ]);
     expect(once([{ label: 'pts' }, { label: '3PA Rate' }, { label: 'AST' }])).toEqual([{ label: 'AST' }]);
+  });
+});
+
+describe('percentileLabel', () => {
+  it('writes a rank as an ordinal percentile, from the 1st to the 99th', () => {
+    expect(percentileLabel(87.4)).toBe('87th percentile');
+    expect(percentileLabel(100)).toBe('99th percentile');
+    expect(percentileLabel(0)).toBe('1st percentile');
+    expect(percentileLabel(null)).toBeNull();
+  });
+});
+
+describe('matchLabel', () => {
+  it('puts a component gap into words', () => {
+    expect(matchLabel(0)).toBe('Very close match');
+    expect(matchLabel(10)).toBe('Very close match');
+    expect(matchLabel(10.1)).toBe('Close match');
+    expect(matchLabel(16)).toBe('Close match');
+    expect(matchLabel(16.4)).toBe('Loose match');
   });
 });

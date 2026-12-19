@@ -251,11 +251,8 @@ export default async function LeaderboardPage({
           The {players.length || 25} most valuable players right now
         </h1>
         <p style={{ marginTop: 18, maxWidth: '62ch', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2)' }}>
-          Ordered by rank score, which blends a player&apos;s BIQ with how much of an offense they
-          actually carry.
-          {model
-            ? ` Only players with ${describeGate(model)} qualify, so this is a read on established starters, not the whole league.`
-            : ' Only high-minute regulars qualify, so this is a read on established starters, not the whole league.'}
+          Ordered by rank score: BIQ blended with how much of an offense a player carries.
+          {model ? ` Players need ${describeGate(model)} to qualify.` : ' Only high-minute regulars qualify.'}
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginTop: 20 }}>
           <Link href="/model#rank-score" className="biq-link" style={{ fontSize: 14 }}>

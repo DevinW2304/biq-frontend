@@ -2,6 +2,7 @@
 // from the zone, with a tick at the league's share; the figures beside it
 // carry the exact numbers, so nothing depends on reading the bar. Static,
 // server-component safe.
+import { InfoTip } from './InfoTip';
 import type { ShotZone } from '@/lib/types';
 import { formatPct, formatSigned, signedColor } from '@/lib/format';
 
@@ -49,8 +50,11 @@ export function ShotProfile({
             zone.attempts >= MIN_ATTEMPTS_FOR_COMPARISON;
           const delta = comparable ? (zone.accuracy! - zone.leagueAccuracy!) * 100 : null;
           return (
-            <li key={zone.key} className="biq-zone-row" title={describe(zone, subject)}>
-              <span style={{ fontSize: 14, fontWeight: 500 }}>{zone.label}</span>
+            <li key={zone.key} className="biq-zone-row">
+              <span style={{ fontSize: 14, fontWeight: 500 }}>
+                {zone.label}
+                <InfoTip label={`About ${zone.label}`}>{describe(zone, subject)}</InfoTip>
+              </span>
               <span className="biq-zone-bar" role="presentation">
                 <span
                   className="biq-zone-fill"

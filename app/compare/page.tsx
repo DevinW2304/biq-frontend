@@ -8,13 +8,13 @@ import Link from 'next/link';
 import { fetchCachedJSON, fetchCurrentSeason } from '@/lib/api';
 import { pageMetadata } from '@/lib/site';
 import { BIQLeaderboardEntry, CompareResponse, ComparePlayerCard } from '@/lib/types';
-import { MeterBar, ScoreMeter } from '@/components/biq/BiqKit';
+import { LowSampleMark, MeterBar, ScoreMeter } from '@/components/biq/BiqKit';
 import { EdgeTag, RuleGrid, StatCell } from '@/components/biq/StatGrid';
-import { headToHead, type HeadToHead, type Side } from '@/lib/compare';
+import { advantageLine, headToHead, sampleNote, type HeadToHead, type Side } from '@/lib/compare';
 import { SubjectPhoto } from '@/components/biq/SubjectPhoto';
 import { TrendBars } from '@/components/biq/TrendBars';
 import { ComparePlayerPicker } from '@/components/ComparePlayerPicker';
-import { joinMeta, knownPosition } from '@/lib/format';
+import { isLowSample, isRated, joinMeta, knownPosition } from '@/lib/format';
 
 // Used only if the leaderboard can't be read.
 const FALLBACK_MATCHUPS = [
@@ -50,13 +50,6 @@ function MatchupLinks({ matchups }: { matchups: { href: string; label: string }[
       ))}
     </div>
   );
-}
-
-function getAdvantageLine(a: ComparePlayerCard, b: ComparePlayerCard) {
-  const gap = Math.abs(a.biqScore - b.biqScore).toFixed(1);
-  if (a.biqScore > b.biqScore) return `BIQ advantage +${gap} · ${a.name}`;
-  if (b.biqScore > a.biqScore) return `BIQ advantage +${gap} · ${b.name}`;
-  return 'BIQ advantage 0.0 · Even';
 }
 
 /** "Dončić leads 4 of 7 head-to-head · Wembanyama 3", ties named if any. */
@@ -99,7 +92,20 @@ function SubjectCard({
         </div>
       </div>
 
-      <ScoreMeter value={player.biqScore} label="BIQ SCORE" tier={player.biqTier} size="lg" />
+      {isRated(player) ? (
+        <ScoreMeter value={player.biqScore} label="BIQ SCORE" tier={player.biqTier} size="lg" />
+      ) : (
+        // The API's score for an ungraded player is a placeholder; don't print it.
+        <div>
+          <p className="biq-mono">BIQ score</p>
+          <span className="biq-chip" style={{ marginTop: 10 }}>Not yet rated</span>
+        </div>
+      )}
+      {isLowSample(player) ? (
+        <div style={{ marginTop: 12 }}>
+          <LowSampleMark />
+        </div>
+      ) : null}
 
       <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--line)' }}>
         <p className="biq-mono" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -134,7 +140,8 @@ function SubjectCard({
         <RuleGrid min={150}>
           {/* BIQ is the ScoreMeter above; don't print it twice. */}
           {player.stats.filter((stat) => stat.label !== 'BIQ').map((stat) => (
-            <StatCell key={`${player.id}-${stat.label}`} {...stat} edge={h2h.stats.get(stat.label) === side} />
+            // Definitions would print twice, side by side; the profile has them.
+            <StatCell key={`${player.id}-${stat.label}`} {...stat} description={null} edge={h2h.stats.get(stat.label) === side} />
           ))}
         </RuleGrid>
       </div>
@@ -222,17 +229,20 @@ export default async function ComparePage({
             <div className="biq-card" style={{ padding: 28, borderLeft: '3px solid var(--key)' }}>
               <p className="biq-mono biq-signal">The verdict</p>
               <p className="biq-display" style={{ marginTop: 10, fontSize: 'clamp(18px, 2vw, 24px)' }}>
-                {getAdvantageLine(compare.playerA, compare.playerB)}
+                {advantageLine(compare.playerA, compare.playerB)}
               </p>
               {h2h.total > 0 ? (
                 <p className="biq-mono" style={{ marginTop: 10 }}>
                   {tallyLine(compare.playerA, compare.playerB, h2h)}
                 </p>
               ) : null}
-              <hr className="biq-rule-line" style={{ margin: '18px 0' }} />
-              <p style={{ maxWidth: '80ch', fontSize: 15, lineHeight: 1.75, color: 'var(--ink-2)' }}>
-                {compare.summary}
-              </p>
+              {/* The API's summary restates the line above; only a small-sample
+                  caveat adds anything. */}
+              {sampleNote(compare.playerA, compare.playerB) ? (
+                <p style={{ marginTop: 14, fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2)' }}>
+                  {sampleNote(compare.playerA, compare.playerB)}
+                </p>
+              ) : null}
             </div>
 
             <MatchupLinks matchups={matchups} />

@@ -44,7 +44,9 @@ export function headToHead(a: ComparePlayerCard, b: ComparePlayerCard): HeadToHe
     stats.set(stat.label, edgeOf(stat.label, parseStat(stat.value), parseStat(bStats.get(stat.label))));
   }
   const shown = (n: number | null | undefined) => (n == null ? null : Number(n.toFixed(1)));
-  const biq = edgeOf('BIQ', shown(a.biqScore), shown(b.biqScore));
+  // An unrated player's score is a placeholder: nothing to win or lose on.
+  const graded = a.rated !== false && b.rated !== false;
+  const biq = graded ? edgeOf('BIQ', shown(a.biqScore), shown(b.biqScore)) : null;
   const form = edgeOf('Recent form', shown(a.recentFormScore), shown(b.recentFormScore));
 
   const decided = [biq, form, ...Array.from(stats.values())];
@@ -58,4 +60,29 @@ export function headToHead(a: ComparePlayerCard, b: ComparePlayerCard): HeadToHe
     },
     total: decided.length,
   };
+}
+
+/**
+ * The BIQ line under the two cards: who leads and by how much, at the one
+ * decimal the cards print. An unrated player's score is a placeholder, so
+ * there is no comparison until both are graded.
+ */
+export function advantageLine(a: ComparePlayerCard, b: ComparePlayerCard): string {
+  const unrated = [a, b].filter((player) => player.rated === false).map((player) => player.name);
+  if (unrated.length) return `No BIQ comparison yet · ${unrated.join(' and ')} not yet rated`;
+  const shownA = Number(a.biqScore.toFixed(1));
+  const shownB = Number(b.biqScore.toFixed(1));
+  const gap = Math.abs(shownA - shownB).toFixed(1);
+  if (shownA > shownB) return `BIQ advantage +${gap} · ${a.name}`;
+  if (shownB > shownA) return `BIQ advantage +${gap} · ${b.name}`;
+  return 'BIQ advantage 0.0 · Even';
+}
+
+/** The verdict's only extra: whose score rests on a small sample. Null when
+ *  neither does, or when a player is unrated (the advantage line says so). */
+export function sampleNote(a: ComparePlayerCard, b: ComparePlayerCard): string | null {
+  if (a.rated === false || b.rated === false) return null;
+  const thin = [a, b].filter((player) => player.biqLowSample === true);
+  if (thin.length === 2) return 'Both scores rest on small samples so far.';
+  return thin.length ? `${thin[0].name}'s score rests on a small sample so far.` : null;
 }

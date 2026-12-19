@@ -35,8 +35,7 @@ export default async function TeamsPage() {
           Every team, ranked by net rating
         </h1>
         <p style={{ marginTop: 18, maxWidth: '60ch', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2)' }}>
-          Net rating is points scored minus points allowed per 100 possessions, the cleanest single
-          read on how good a team has been. Open any team for its full profile and roster.
+          Net rating is the point margin per 100 possessions.
         </p>
       </section>
 

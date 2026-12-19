@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { edgeOf, headToHead, parseStat } from './compare';
+import { advantageLine, edgeOf, headToHead, parseStat, sampleNote } from './compare';
 import type { ComparePlayerCard } from './types';
 
 function card(overrides: Partial<ComparePlayerCard>): ComparePlayerCard {
@@ -88,5 +88,58 @@ describe('headToHead', () => {
     );
     expect(h2h.wins).toEqual({ a: 1, b: 1 });
     expect(h2h.total).toBe(3);
+  });
+});
+
+describe('headToHead with an unrated player', () => {
+  it('gives no BIQ edge over a placeholder score', () => {
+    const graded = card({ biqScore: 40 });
+    const ungraded = card({ biqScore: 50, rated: false });
+    expect(headToHead(graded, ungraded).biq).toBeNull();
+    expect(headToHead(ungraded, graded).biq).toBeNull();
+  });
+
+  it('still compares two graded players', () => {
+    expect(headToHead(card({ biqScore: 71 }), card({ biqScore: 60, rated: true })).biq).toBe('a');
+  });
+});
+
+describe('advantageLine', () => {
+  it('names the leader and the gap at the precision shown', () => {
+    expect(advantageLine(card({ name: 'A', biqScore: 78.6 }), card({ name: 'B', biqScore: 68.4 }))).toBe(
+      'BIQ advantage +10.2 · A',
+    );
+    expect(advantageLine(card({ name: 'A', biqScore: 60 }), card({ name: 'B', biqScore: 71.5 }))).toBe(
+      'BIQ advantage +11.5 · B',
+    );
+  });
+
+  it('calls scores that print the same even', () => {
+    expect(advantageLine(card({ biqScore: 70.02 }), card({ biqScore: 69.98 }))).toBe('BIQ advantage 0.0 · Even');
+  });
+
+  it('makes no claim over a placeholder score', () => {
+    expect(advantageLine(card({ biqScore: 71 }), card({ name: 'Rookie', biqScore: 50, rated: false }))).toBe(
+      'No BIQ comparison yet · Rookie not yet rated',
+    );
+  });
+});
+
+describe('sampleNote', () => {
+  it('says nothing when both scores are settled', () => {
+    expect(sampleNote(card({ name: 'A' }), card({ name: 'B' }))).toBeNull();
+  });
+
+  it('names a player whose score rests on a small sample', () => {
+    expect(sampleNote(card({ name: 'A' }), card({ name: 'B', biqLowSample: true }))).toBe(
+      "B's score rests on a small sample so far.",
+    );
+    expect(sampleNote(card({ name: 'A', biqLowSample: true }), card({ name: 'B', biqLowSample: true }))).toBe(
+      'Both scores rest on small samples so far.',
+    );
+  });
+
+  it('leaves an unrated player to the advantage line', () => {
+    expect(sampleNote(card({ name: 'A' }), card({ name: 'B', rated: false, biqLowSample: true }))).toBeNull();
   });
 });

@@ -7,9 +7,10 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ApiError, fetchCachedJSON, fetchSeasonInfo } from '@/lib/api';
-import { firstShowing, formatShortDate, formatSigned, isRated, joinMeta, knownPosition, signedColor, teamLabel } from '@/lib/format';
+import { firstShowing, formatShortDate, formatSigned, isLowSample, isRated, joinMeta, knownPosition, percentileLabel, signedColor, teamLabel } from '@/lib/format';
 import { BIQLeaderboardEntry, OnOffSplit, PlayerProfile } from '@/lib/types';
-import { MeterBar, ScoreMeter, SectionHeader } from '@/components/biq/BiqKit';
+import { LowSampleMark, MeterBar, ScoreMeter, SectionHeader } from '@/components/biq/BiqKit';
+import { SimilarPlayers } from '@/components/biq/SimilarPlayers';
 import { ShotProfile } from '@/components/biq/ShotProfile';
 import { SubjectPhoto } from '@/components/biq/SubjectPhoto';
 import { RuleGrid, StatCell } from '@/components/biq/StatGrid';
@@ -132,6 +133,9 @@ export default async function PlayerPage({ params }: { params: { id: string } })
   const season = player.season ?? seasonInfo?.season ?? null;
   const gamesPlayed = player.gamesPlayed ?? (player.gameLog ?? []).length;
   const rated = isRated({ rated: player.rated, gamesPlayed });
+  const lowSample = isLowSample({ rated: player.rated, gamesPlayed, biqLowSample: player.biqLowSample });
+  const biqRank = rated ? percentileLabel(player.biqPercentile) : null;
+  const similar = rated ? player.similarPlayers ?? [] : [];
   const dataThrough = seasonInfo?.season === season ? formatShortDate(seasonInfo?.dataThrough) : null;
   const advanced = player.advanced ?? null;
 
@@ -154,6 +158,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
     ...(analyticsBlocks.length ? [{ id: 'analytics', label: 'Analytics' }] : []),
     { id: 'topline', label: 'Topline' },
     { id: 'breakdown', label: 'Breakdown' },
+    ...(similar.length ? [{ id: 'similar', label: 'Similar' }] : []),
     ...(advanced ? [{ id: 'per100', label: 'Per 100' }, { id: 'efficiency', label: 'Efficiency' }] : []),
     ...(shotsShown ? [{ id: 'shots', label: 'Shots' }] : []),
     ...(advanced?.onOff ? [{ id: 'onoff', label: 'On / off' }] : []),
@@ -207,7 +212,14 @@ export default async function PlayerPage({ params }: { params: { id: string } })
                 align="right"
                 className="player-verdict"
               />
-            ) : (
+            ) : null}
+            {biqRank || (rated && lowSample) ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, marginTop: 12 }}>
+                {biqRank ? <span className="biq-mono">{biqRank} among rotation players</span> : null}
+                {rated && lowSample ? <LowSampleMark /> : null}
+              </div>
+            ) : null}
+            {!rated ? (
               // No grade to show: the API's 50.0 here is a placeholder.
               <div className="player-verdict" style={{ textAlign: 'right' }}>
                 <p className="biq-mono">BIQ score</p>
@@ -215,7 +227,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
                   <span className="biq-chip">Not yet rated</span>
                 </div>
               </div>
-            )}
+            ) : null}
             <p className="biq-mono player-rank-line">
               {rankEntry ? (
                 <Link href="/leaderboard" className="biq-link">
@@ -323,8 +335,8 @@ export default async function PlayerPage({ params }: { params: { id: string } })
         <section id="breakdown" className="biq-anchor" style={{ padding: '40px 0' }}>
           <SectionHeader label="Component scores" title="BIQ breakdown" />
           <p style={{ marginTop: 20, maxWidth: '64ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
-            BIQ combines availability, efficiency, impact, team context, and box-score burden into
-            one team-utility score.
+            Each component is a percentile against rotation players, 0 to 100. The weight is its share
+            of BIQ.
           </p>
           <ol style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
             {(player.biqBreakdown ?? []).map((component) => (
@@ -351,6 +363,18 @@ export default async function PlayerPage({ params }: { params: { id: string } })
           </ol>
         </section>
 
+        {/* ---------------- SIMILAR PLAYERS ---------------- */}
+        {similar.length ? (
+          <section id="similar" className="biq-anchor" style={{ padding: '40px 0' }}>
+            <SectionHeader label="Closest component profiles" title="Plays like" />
+            <p style={{ marginTop: 20, maxWidth: '64ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
+              Matched on seven component scores, closest first. A loose match means no one plays much
+              like him.
+            </p>
+            <SimilarPlayers playerId={player.id} players={similar} />
+          </section>
+        ) : null}
+
         {/* ---------------- PER 100, EFFICIENCY, SHOTS, ON/OFF ----------------
             Play-by-play detail. None of it feeds the BIQ score; it is here so
             the score can be checked against the play behind it. */}
@@ -362,9 +386,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
                 title="Per 100 possessions"
               />
               <p style={{ marginTop: 20, maxWidth: '68ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
-                Per-game numbers reward minutes and a fast team. These count what he does per 100
-                possessions he is on the floor for. Percentiles are against the league&apos;s rotation
-                players, and a fuller gauge is always better.
+                Percentiles are against rotation players, and a fuller gauge is always better.
                 {advanced.lowSample
                   ? ' He has played too few possessions for these to have settled; read them as early returns.'
                   : ''}
@@ -402,9 +424,8 @@ export default async function PlayerPage({ params }: { params: { id: string } })
               <section id="onoff" className="biq-anchor" style={{ padding: '40px 0' }}>
                 <SectionHeader label="Team results with and without him" title="On / off" />
                 <p style={{ marginTop: 20, maxWidth: '68ch', fontSize: 14, lineHeight: 1.7, color: 'var(--ink-2)' }}>
-                  Net rating is points scored minus points allowed per 100 possessions. On/off depends
-                  heavily on who he shares the floor with and who replaces him, so it is context for the
-                  score rather than a verdict on its own.
+                  Net rating is the point margin per 100 possessions. On/off leans heavily on who he plays
+                  with and who replaces him, so read it as context, not a verdict.
                 </p>
                 <div style={{ marginTop: 24 }}>
                   <OnOffTiles onOff={advanced.onOff} />

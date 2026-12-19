@@ -2,8 +2,15 @@
 
 Primitives for the BIQ dark design system. Tokens and classes live in
 `app/styles/biq-theme.css` (imported once in `app/layout.tsx`). Only
-`SubjectPhoto.tsx` (missing-headshot fallback) is a client component;
-everything else here is plain, server-component safe React.
+`SubjectPhoto.tsx` (missing-headshot fallback) and `InfoTip.tsx` (Radix
+popover) are client components; everything else here is plain,
+server-component safe React, and server components can render both.
+
+`InfoTip` and `Skeleton` are adapted from shadcn/ui registry items
+(`@shadcn/popover`, `@shadcn/skeleton`): the structure and Radix wiring come
+from the registry, the styling from the tokens here. `shadcn init` isn't
+run in this repo: it would rewrite `globals.css`, whose `--border` and
+`--muted` mean something else here.
 
 ## BiqKit.tsx
 
@@ -22,6 +29,32 @@ import { MeterBar, ScoreMeter, SectionHeader, TierChip } from '@/components/biq/
 
 // Tier string as a quiet pill.
 <TierChip>{player.biqTier}</TierChip>
+
+// "Small sample" chip; tap, click or Enter opens why.
+<LowSampleMark />
+```
+
+## Explanations, loading and similar players
+
+```tsx
+import { InfoTip } from '@/components/biq/InfoTip';
+import { LoadingPage, Skeleton, SkeletonHeading, SkeletonRows } from '@/components/biq/Skeleton';
+import { SimilarPlayers } from '@/components/biq/SimilarPlayers';
+
+// A short explanation behind a small "i" (or any trigger). Use it instead of
+// a title attribute, which touch screens and keyboards never show.
+<InfoTip label={`About ${factor.label}`}>{factor.description}</InfoTip>
+
+// A route's loading.tsx: the page's outline in panel-tone blocks, announced
+// to screen readers. Not for a dynamic route's parent folder: Next prefetches
+// down to the first loading.tsx, so it would stand in for the child's.
+<LoadingPage label="Loading team">
+  <SkeletonHeading />
+  <SkeletonRows rows={10} />
+</LoadingPage>
+
+// Closest component profiles, each with a compare link.
+<SimilarPlayers playerId={player.id} players={player.similarPlayers ?? []} />
 ```
 
 ## Server-safe pieces
@@ -47,3 +80,4 @@ import { TrendBars } from '@/components/biq/TrendBars'; // last-10 bars, latest 
 - Key blue only on verdicts, meter fills, links, and live/selected states.
 - No new animation. Hovers come from the `.biq-row`, `.biq-card`, `.biq-btn`
   classes.
+- Explanations go in an `InfoTip`, not a `title` attribute.

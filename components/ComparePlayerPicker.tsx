@@ -106,8 +106,7 @@ export function ComparePlayerPicker({
           </h1>
 
           <p style={{ marginTop: 20, maxWidth: '52ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>
-            Choose any two active NBA players and compare BIQ utility, recent form,
-            trend shape, and headline statistical profile in one view.
+            Pick two players to see their BIQ, form and stats side by side.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28, alignItems: 'center' }}>

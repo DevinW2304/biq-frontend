@@ -239,6 +239,15 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
   white-space: nowrap;
 }
 
+/* A qualifier on a score (e.g. small sample): outlined and muted, so it never
+   reads as a tier. */
+.biq-chip-muted {
+  background: transparent;
+  color: var(--fog);
+  box-shadow: inset 0 0 0 1px var(--fog);
+  cursor: help;
+}
+
 /* ---- ledger rows (board, players index) ------------------------------- */
 
 .biq-row { border-bottom: 1px solid var(--line); transition: background 0.15s ease; }
@@ -705,4 +714,93 @@ a.biq-five-row:focus-visible .biq-five-name { text-decoration: underline; text-u
 
 @media (max-width: 640px) {
   .biq-five-court { max-width: 320px; }
+}
+
+/* ---- info tip (components/biq/InfoTip.tsx) ----------------------------- */
+
+.biq-infotip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0;
+  vertical-align: middle;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--fog);
+  font-family: var(--font-file);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.biq-infotip-trigger:hover,
+.biq-infotip-trigger[data-state='open'] { color: var(--ink); border-color: var(--fog); }
+.biq-infotip-trigger:focus-visible,
+.biq-chip-button:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+/* A chip that opens an InfoTip: a button that looks like the chip. */
+.biq-chip-button { border: 0; cursor: pointer; }
+
+.biq-infotip {
+  z-index: 250; /* above the sticky navbar (200) */
+  max-width: min(320px, calc(100vw - 32px));
+  background: var(--card);
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.55;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+/* Radix moves focus into the open tip; it isn't a control, so a quiet edge
+   marks it rather than the full focus ring the trigger has. */
+.biq-infotip:focus-visible { outline: none; border-color: var(--fog); }
+
+/* ---- skeleton (components/biq/Skeleton.tsx) ---------------------------- */
+
+.biq-skeleton {
+  display: block;
+  background: var(--panel);
+  border-radius: 6px;
+}
+
+/* ---- similar players (components/biq/SimilarPlayers.tsx) --------------- */
+
+.biq-similar {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.biq-similar-item {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 12px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.biq-similar-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }

@@ -4,6 +4,8 @@
 // on the server wherever they are used.
 
 import type { ReactNode } from 'react';
+import { LOW_SAMPLE_NOTE } from '@/lib/format';
+import { InfoTip } from './InfoTip';
 
 /* ------------------------------------------------------------------ */
 /* MeterBar: the signature gauge. A 3px track whose key-blue fill sits */
@@ -138,4 +140,21 @@ export function SectionHeader({
 
 export function TierChip({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <span className={`biq-chip ${className}`}>{children}</span>;
+}
+
+/* ------------------------------------------------------------------ */
+/* LowSampleMark: says a BIQ rests on few games or minutes. Always     */
+/* visible; tap, click or Enter opens the reason.                      */
+/* ------------------------------------------------------------------ */
+
+export function LowSampleMark({ className = '' }: { className?: string }) {
+  return (
+    <InfoTip
+      label="what this means"
+      trigger="Small sample"
+      triggerClassName={`biq-chip biq-chip-muted biq-chip-button ${className}`}
+    >
+      {LOW_SAMPLE_NOTE}
+    </InfoTip>
+  );
 }

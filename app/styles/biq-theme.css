@@ -27,6 +27,7 @@
   --down: #ff7a6b;         /* negative signed values only */
 
   --radius: 8px;
+  --radius-lg: 12px;       /* section cards (.biq-module) */
 }
 
 /* ---- base ------------------------------------------------------------ */
@@ -44,16 +45,28 @@
   line-height: 1.02;
   color: var(--ink);
 }
-.biq-hero-size    { font-size: clamp(40px, 6vw, 76px); }
+/* Page titles stay under 48px so the data, not the title, fills the first screen. */
+.biq-hero-size    { font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.025em; }
 .biq-verdict-size { font-size: clamp(64px, 8vw, 128px); font-weight: 600; letter-spacing: -0.03em; }
-.biq-h2-size      { font-size: clamp(24px, 3vw, 30px); font-weight: 600; }
+.biq-h2-size      { font-size: clamp(19px, 1.9vw, 22px); font-weight: 650; letter-spacing: -0.01em; }
 
-/* Small-caps data label: stat names, metadata, table headers */
+/* Data label: stat names and metadata. Sentence case in the body face:
+   tracked mono capitals at 10-11px were the hardest text on the site to read. */
 .biq-mono {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1.45;
+  color: var(--fog);
+}
+
+/* Eyebrow: the small capitals over a title (season, section context). */
+.biq-eyebrow {
   font-family: var(--font-file);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--fog);
 }
@@ -190,9 +203,10 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  min-height: 44px;
   padding: 0.7rem 1rem 0.7rem 2.5rem;
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   outline: none;
   transition: border-color 0.15s ease;
 }
@@ -270,35 +284,87 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 }
 .biq-link:hover, .biq-link:focus-visible { color: var(--key-deep); text-decoration: underline; text-underline-offset: 3px; }
 
+.biq-btn,
+.biq-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 20px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+/* Primary: the one action a view is for. */
 .biq-btn {
-  display: inline-block;
   background: var(--key-fill);
   color: #fff;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-  padding: 12px 24px;
-  border: 0;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background 0.15s ease;
+  border: 1px solid var(--key-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.4);
 }
-.biq-btn:hover, .biq-btn:focus-visible { background: var(--key-fill-hover); }
-
+.biq-btn:hover, .biq-btn:focus-visible { background: var(--key-fill-hover); border-color: var(--key-fill-hover); }
+/* Secondary: a raised surface, so it still reads as a button. */
 .biq-btn-ghost {
-  display: inline-block;
-  background: transparent;
+  background: var(--card);
   color: var(--ink);
-  font-family: var(--font-body);
+  border: 1px solid var(--line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.biq-btn-ghost:hover, .biq-btn-ghost:focus-visible { border-color: var(--fog); background: var(--panel); }
+.biq-btn-sm { min-height: 34px; padding: 0 14px; font-size: 13px; }
+
+/* Tertiary: a text link that says where it goes, with an arrow. */
+.biq-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--key);
   font-size: 14px;
   font-weight: 600;
-  padding: 12px 24px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
 }
-.biq-btn-ghost:hover, .biq-btn-ghost:focus-visible { border-color: var(--ink); background: var(--panel); }
+.biq-cta::after { content: '\2192'; transition: transform 0.15s ease; }
+.biq-cta:hover, .biq-cta:focus-visible { color: var(--key-deep); }
+.biq-cta:hover::after, .biq-cta:focus-visible::after { transform: translateX(3px); }
+
+/* Segmented control: one choice from a few views or filters. */
+.biq-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.biq-segmented > a,
+.biq-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.biq-segmented > a:hover,
+.biq-segmented > button:hover { color: var(--ink); background: var(--panel); }
+.biq-segmented > [aria-current='page'],
+.biq-segmented > [aria-pressed='true'] { background: var(--key-tint); color: var(--key-deep); }
 
 /* Selected option in a set of ghost-button links (view switches, filters). */
 .biq-btn-ghost[aria-current='page'],
@@ -314,11 +380,28 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 .biq-ledger { list-style: none; margin: 8px 0 0; padding: 0; }
 .biq-ledger-link {
   display: grid;
-  grid-template-columns: 2.5rem 52px minmax(0, 1fr) minmax(120px, 200px);
+  grid-template-columns: 2.25rem 40px minmax(0, 1fr) minmax(120px, 200px) 10px;
   align-items: center;
-  gap: 20px;
-  padding: 14px 8px;
+  gap: 16px;
+  padding: 10px 12px;
 }
+.biq-ledger-link::after {
+  content: '';
+  grid-column: 5;
+  grid-row: 1;
+  justify-self: end;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid var(--fog);
+  border-right: 1.5px solid var(--fog);
+  transform: rotate(45deg);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.biq-ledger-link:hover::after,
+.biq-ledger-link:focus-visible::after { border-color: var(--key); transform: translateX(2px) rotate(45deg); }
+.biq-ledger-link:hover .biq-ledger-name,
+.biq-ledger-link:focus-visible .biq-ledger-name { color: var(--key-deep); }
+.biq-ledger .biq-row:first-child { border-top: 1px solid var(--line); }
 /* A team's abbreviation where a ledger row would show a headshot. */
 .biq-team-badge {
   display: grid;
@@ -334,20 +417,23 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 .biq-ledger-name {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(17px, 1.8vw, 21px);
+  font-size: 16.5px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   color: var(--ink);
+  transition: color 0.15s ease;
 }
-.biq-ledger-meta { display: block; margin-top: 3px; font-size: 13px; color: var(--fog); }
+.biq-ledger-meta { display: block; margin-top: 2px; font-size: 13px; color: var(--fog); }
 .biq-ledger-score { justify-self: stretch; }
 
 @media (max-width: 640px) {
   .biq-ledger-link {
-    grid-template-columns: 2rem 44px minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: 1.75rem 36px minmax(0, 1fr) 10px;
+    gap: 6px 12px;
+    padding: 10px 6px;
   }
-  .biq-ledger-score { grid-column: 3; }
+  .biq-ledger-score { grid-column: 3; grid-row: 2; }
+  .biq-ledger-link::after { grid-column: 4; grid-row: 1 / span 2; }
 }
 
 /* Weighted component rows (model explainer, player BIQ breakdown): name,
@@ -373,38 +459,35 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
   top: 64px;
   z-index: 20;
   display: flex;
-  gap: 22px;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
   margin: 0 -24px;
-  padding: 12px 24px;
-  background: var(--paper);
+  padding: 8px 24px;
+  background: rgba(19, 18, 16, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
 .biq-jump::-webkit-scrollbar { display: none; }
 .biq-jump-link {
-  font-family: var(--font-file);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fog);
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
   text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-.biq-jump-link:hover, .biq-jump-link:focus-visible { color: var(--key); }
+.biq-jump-link:hover, .biq-jump-link:focus-visible { color: var(--ink); background: var(--panel); }
 /* Land a jumped-to heading below the navbar and the jump row. */
-.biq-anchor { scroll-margin-top: 118px; }
+.biq-anchor { scroll-margin-top: 124px; }
 
-/* The leaderboard rank under the profile verdict follows its alignment. */
-.player-rank-line { margin-top: 12px; text-align: right; font-size: 11px; }
+/* The leaderboard rank under the profile verdict. */
+.player-rank-line { margin-top: 14px; font-size: 13px; }
 
-/* The profile verdict sits right of the name on desktop; once the cover
-   wraps on a phone it lands under the name, so align it left there. */
-@media (max-width: 640px) {
-  .player-verdict { text-align: left !important; }
-  .player-rank-line { text-align: left !important; }
-  .player-verdict > div { justify-content: flex-start !important; }
-}
 
 /* Wide tables scroll inside their own box instead of the page. */
 .biq-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -547,15 +630,12 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 
 .biq-board-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  padding-top: 28px;
-  border-top: 2px solid var(--ink);
-  padding-top: 10px;
 }
-.biq-board-title { font-size: clamp(20px, 2.2vw, 24px); font-weight: 700; }
+.biq-board-title { font-size: clamp(19px, 1.9vw, 22px); font-weight: 700; }
 .biq-board-rows {
   list-style: none;
   margin: 12px 0 0;
@@ -568,17 +648,23 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 .biq-board-row { break-inside: avoid; }
 .biq-board-link {
   display: grid;
-  grid-template-columns: 2.5rem 1fr 4rem 4.5rem;
+  grid-template-columns: 2rem 1fr 3.5rem 4.5rem;
   align-items: center;
-  gap: 16px;
-  padding: 8px 0;
+  gap: 12px;
+  padding: 8px 10px;
+  margin: 0 -10px;
   border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+  transition: background 0.15s ease;
 }
+.biq-board-row:last-child .biq-board-link { border-bottom-color: transparent; }
+.biq-board-link:hover,
+.biq-board-link:focus-visible { background: var(--panel); }
 .biq-board-link:hover .biq-board-name,
-.biq-board-link:focus-visible .biq-board-name { color: var(--key); }
-.biq-board-rank { color: var(--fog); font-size: 12px; }
+.biq-board-link:focus-visible .biq-board-name { color: var(--key-deep); }
+.biq-board-rank { color: var(--fog); font-size: 12px; font-family: var(--font-file); font-variant-numeric: tabular-nums; }
 .biq-board-name { color: var(--ink); font-weight: 600; font-size: 15px; }
-.biq-board-team { color: var(--fog); font-size: 11px; }
+.biq-board-team { color: var(--fog); font-size: 12px; font-family: var(--font-file); letter-spacing: 0.06em; }
 /* Scores in ink; only the top one is blue, as in the starting five. */
 .biq-board-score {
   color: var(--ink);
@@ -591,10 +677,14 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 .biq-board-row:first-child .biq-board-score { color: var(--key); }
 .biq-board-biq {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--fog);
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 400;
+}
+/* Ten rows to a column on wide screens; one column on phones. */
+@media (min-width: 761px) {
+  .biq-board-row:nth-child(10) .biq-board-link { border-bottom-color: transparent; }
 }
 
 /* ---- homepage hero -------------------------------------------------------
@@ -603,8 +693,8 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 .biq-home-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
-  padding: 44px 0 64px;
+  gap: 32px;
+  padding: 32px 0 32px;
 }
 @media (min-width: 900px) {
   .biq-home-hero {
@@ -614,26 +704,46 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
   }
 }
 
-/* The hero's type, set like a magazine opener: a plain dateline, a tight
-   heavy headline, a larger dek, and text links rather than more buttons. */
-.biq-home-dateline { font-size: 14px; color: var(--fog); }
+/* The hero: a dateline chip, the title, one line on what BIQ is, then the
+   search and the two next steps as buttons. */
+.biq-home-pitch { padding-top: 8px; }
+.biq-home-dateline {
+  display: inline-block;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+  color: var(--fog);
+}
+.biq-home-dateline::before {
+  content: '';
+  display: inline-block;
+  vertical-align: 1px;
+  margin-right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--key);
+  box-shadow: 0 0 0 3px rgba(107, 140, 255, 0.2);
+}
 .biq-home-dateline strong { color: var(--ink); font-weight: 600; }
 .biq-home-headline {
-  margin-top: 14px;
+  margin-top: 20px;
   max-width: 11ch;
-  font-size: clamp(44px, 5.4vw, 72px);
+  font-size: clamp(38px, 4.4vw, 58px);
   font-weight: 750;
-  line-height: 0.95;
+  line-height: 0.98;
   letter-spacing: -0.035em;
 }
 .biq-home-dek {
-  margin-top: 22px;
-  max-width: 34ch;
-  font-size: 18px;
+  margin-top: 18px;
+  max-width: 36ch;
+  font-size: 17px;
   line-height: 1.55;
   color: var(--ink-2);
 }
-.biq-home-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 18px; font-size: 15px; }
+.biq-home-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .biq-home-link {
   color: var(--ink);
   text-decoration: underline;
@@ -649,16 +759,22 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
    numbered markers, and a key. Flat: no rings, glows or avatars.
    Blue marks the top score only.                                           */
 
-.biq-five { margin: 0; }
+.biq-five {
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+@media (max-width: 640px) { .biq-five { padding: 16px; border-radius: var(--radius); } }
 .biq-five-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 10px;
-  border-top: 2px solid var(--ink);
 }
-.biq-five-title { font-size: clamp(20px, 2.2vw, 24px); font-weight: 700; }
+.biq-five-title { font-size: clamp(19px, 1.9vw, 22px); font-weight: 700; }
 .biq-five-date { font-size: 13px; color: var(--fog); white-space: nowrap; }
 
 .biq-five-body {
@@ -678,7 +794,7 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
   max-width: 420px;
 }
 .biq-five-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-.biq-five-floor { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+.biq-five-floor { fill: var(--paper); stroke: var(--line-strong); stroke-width: 2; }
 .biq-five-paint { fill: var(--panel); }
 .biq-five-line > * { fill: none; stroke: var(--line-strong); stroke-width: 2; }
 .biq-five-hoop { fill: none; stroke: var(--ink-2); stroke-width: 3; }
@@ -701,15 +817,20 @@ a.biq-card:hover, a.biq-card:focus-visible { border-color: var(--line-strong); }
 .biq-five-marker.is-top { background: var(--key); }
 .biq-five-marker.is-open { background: transparent; border: 2px dashed var(--line-strong); }
 
-.biq-five-key { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.biq-five-key { list-style: none; margin: 0; padding: 0; }
 .biq-five-row {
   display: grid;
   grid-template-columns: 1.25rem auto minmax(0, 1fr) auto;
   align-items: end;
   gap: 10px;
-  padding: 8px 0;
+  padding: 8px 8px;
+  margin: 0 -8px;
   border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+  transition: background 0.15s ease;
 }
+.biq-five-row:last-child { border-bottom-color: transparent; }
+a.biq-five-row:hover, a.biq-five-row:focus-visible { background: var(--panel); }
 .biq-five-row.is-open { grid-template-columns: 1.25rem minmax(0, 1fr); padding: 14px 0; }
 .biq-five-n {
   align-self: center;
@@ -834,3 +955,84 @@ a.biq-five-row:focus-visible .biq-five-name { text-decoration: underline; text-u
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
+
+/* ---- section cards ---------------------------------------------------------
+   A titled card that groups one module (the starting five, the top 20, a
+   profile section): an explicit common region, so related numbers read as
+   one group and the page reads as a set of modules rather than one long
+   column. Borders, not shadows. */
+
+.biq-module {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.biq-module-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+@media (max-width: 640px) {
+  .biq-module { padding: 16px 16px 18px; border-radius: var(--radius); }
+}
+
+/* A card that is one big link: the next step at the end of a page. */
+.biq-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.biq-next:hover, .biq-next:focus-visible { border-color: var(--line-strong); background: var(--panel); }
+.biq-next-title { font-family: var(--font-display); font-size: 19px; font-weight: 650; color: var(--ink); }
+.biq-next-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--key-fill);
+  color: #fff;
+  font-size: 17px;
+  transition: transform 0.15s ease;
+}
+.biq-next:hover .biq-next-arrow, .biq-next:focus-visible .biq-next-arrow { transform: translateX(3px); }
+
+/* The page header: eyebrow, title, one paragraph, then its actions. */
+.biq-page-head { padding: 36px 0 28px; }
+.biq-page-head .biq-hero-size { margin-top: 10px; }
+.biq-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 18px; }
+
+/* Section header: a rule above the title, then the title close to its own
+   content (proximity: a heading belongs to what follows it). */
+.biq-section-head { border-top: 1px solid var(--line); padding-top: 22px; }
+
+/* ---- player cover ------------------------------------------------------- */
+.player-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  align-items: end;
+  gap: 24px 40px;
+  margin-top: 18px;
+}
+.player-id { display: flex; align-items: flex-end; gap: 24px; min-width: 0; }
+.player-verdict-card { padding: 22px 24px; }
+@media (max-width: 900px) {
+  .player-cover { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .player-id { flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+/* The jump row already draws a rule; the first section under it needs no second one. */
+.biq-jump + .biq-anchor .biq-section-head { border-top: 0; padding-top: 0; }

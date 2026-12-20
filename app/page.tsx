@@ -1,5 +1,5 @@
-// app/page.tsx — the homepage: the title and search beside BIQ's starting
-// five, then the top 20, the ticker, and a link to how BIQ works. Server
+// app/page.tsx — the homepage: the live ticker, the title and search beside
+// BIQ's starting five, then the top 20 and a link to how BIQ works. Server
 // component, fetchCachedJSON, revalidate 300.
 
 export const revalidate = 300;
@@ -70,6 +70,11 @@ export default async function HomePage() {
     >
       <JsonLd data={WEBSITE_JSON_LD} />
 
+      {/* Live numbers first, the way a scores strip opens a sports site. */}
+      <div style={{ paddingTop: 16 }}>
+        <BiqTicker players={leaders.slice(0, 14)} />
+      </div>
+
       {/* ---------------- 1. HERO ---------------- */}
       <section className="biq-home-hero">
         <div className="biq-home-pitch">
@@ -79,10 +84,10 @@ export default async function HomePage() {
               {dataThrough ? `, through games of ${dataThrough}` : ''}
             </p>
           )}
-          <h1 className="biq-display biq-home-headline">NBA player ratings</h1>
+          <h1 className="biq-display biq-home-headline">BIQ&apos;s NBA Rankings</h1>
           <p className="biq-home-dek">
             BIQ rates each player&apos;s season from 0 to 100.{' '}
-            <Link href="/model" className="biq-link" style={{ whiteSpace: 'nowrap' }}>
+            <Link href="/model" className="biq-cta" style={{ fontSize: 'inherit' }}>
               How it works
             </Link>
           </p>
@@ -92,10 +97,10 @@ export default async function HomePage() {
           </div>
 
           <p className="biq-home-links">
-            <Link href={compareHref} className="biq-home-link">
+            <Link href={compareHref} className="biq-btn-ghost">
               Compare two players
             </Link>
-            <Link href="/players" className="biq-home-link">
+            <Link href="/players" className="biq-btn-ghost">
               Browse every player
             </Link>
           </p>
@@ -109,12 +114,12 @@ export default async function HomePage() {
       {/* ---------------- 2. THE BOARD — top 20 ----------------
            */}
       {board.length ? (
-        <section style={{ padding: '0 0 72px' }}>
+        <section className="biq-module" style={{ marginBottom: 24 }}>
           <div className="biq-board-head">
             <h2 id="biq-board-label" className="biq-display biq-board-title">
               Top {board.length}
             </h2>
-            <Link href="/leaderboard" className="biq-home-link">
+            <Link href="/leaderboard" className="biq-btn-ghost biq-btn-sm">
               Full leaderboard
             </Link>
           </div>
@@ -135,7 +140,7 @@ export default async function HomePage() {
           </ol>
         </section>
       ) : (
-        <section style={{ padding: '0 0 72px' }}>
+        <section style={{ marginBottom: 24 }}>
           <div className="biq-card" style={{ padding: 28 }}>
             <p className="biq-mono">The board</p>
             <p style={{ marginTop: 12, fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2)' }}>
@@ -145,14 +150,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      <BiqTicker players={leaders.slice(0, 14)} />
-
       {/* ---------------- 3. HOW IT WORKS ---------------- */}
-      <p style={{ padding: '40px 0 72px', fontSize: 15 }}>
-        <Link href="/model" className="biq-home-link">
-          How BIQ works
+      <div style={{ padding: '0 0 72px' }}>
+        <Link href="/model" className="biq-next">
+          <span className="biq-next-title">How BIQ works</span>
+          <span aria-hidden="true" className="biq-next-arrow">→</span>
         </Link>
-      </p>
+      </div>
 
       <SpeedInsights />
     </main>

@@ -234,12 +234,12 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
   return (
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- COVER ---------------- */}
-      <section style={{ padding: '56px 0 40px' }}>
-        <p className="biq-mono">
+      <section style={{ padding: '32px 0 36px' }}>
+        <p className="biq-eyebrow">
           {joinMeta(season, dataThrough ? `Through ${dataThrough}` : null)}
         </p>
 
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 24, marginTop: 28, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 24, marginTop: 18, minWidth: 0 }}>
           <span
             aria-hidden="true"
             className="biq-num"
@@ -247,7 +247,7 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
               display: 'grid',
               placeItems: 'center',
               flexShrink: 0,
-              width: 'clamp(72px, 10vw, 132px)',
+              width: 'clamp(72px, 9vw, 112px)',
               aspectRatio: '1',
               border: '1px solid var(--line)',
               borderRadius: 'var(--radius)',
@@ -263,24 +263,23 @@ export default async function TeamPage({ params }: { params: { id: string } }) {
             {alignment ? (
               <p style={{ marginTop: 8, fontSize: 15, color: 'var(--fog)' }}>{alignment}</p>
             ) : null}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
+              <Link href="/teams" className="biq-btn-ghost">
+                All teams
+              </Link>
+            </div>
           </div>
         </div>
 
         {team.lineupInsight ? (
           <div
             className="biq-card"
-            style={{ marginTop: 32, maxWidth: 860, padding: '20px 24px', borderLeft: '3px solid var(--key)' }}
+            style={{ marginTop: 24, maxWidth: 860, padding: '20px 24px', borderLeft: '3px solid var(--key)' }}
           >
             <p className="biq-mono" style={{ marginBottom: 10 }}>Team read</p>
             <p style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--ink-2)' }}>{team.lineupInsight}</p>
           </div>
         ) : null}
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
-          <Link href="/teams" className="biq-btn-ghost">
-            All teams
-          </Link>
-        </div>
       </section>
 
       {/* ---------------- PROFILE ---------------- */}

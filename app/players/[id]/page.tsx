@@ -33,7 +33,7 @@ function ScoreCard({ label, value, caption, pending }: {
         {value == null ? '—' : value.toFixed(1)}
       </p>
       <MeterBar value={value ?? 0} />
-      <p className="biq-mono" style={{ marginTop: 8, fontSize: 10 }}>{value == null ? pending : caption}</p>
+      <p className="biq-mono" style={{ marginTop: 8, fontSize: 12 }}>{value == null ? pending : caption}</p>
     </div>
   );
 }
@@ -55,7 +55,7 @@ function OnOffTiles({ onOff }: { onOff: OnOffSplit }) {
           >
             {tile.value == null ? '—' : formatSigned(tile.value)}
           </p>
-          <p className="biq-mono" style={{ marginTop: 8, fontSize: 10 }}>{tile.note}</p>
+          <p className="biq-mono" style={{ marginTop: 8, fontSize: 12 }}>{tile.note}</p>
         </div>
       ))}
     </RuleGrid>
@@ -143,8 +143,8 @@ export default async function PlayerPage({ params }: { params: { id: string } })
   // Each stat shows once: the API repeats TS%, PPG, APG, AST/TOV, eFG%, 3PA and
   // FT rate across the topline, efficiency and analytics lists, and BIQ is
   // already the cover's verdict. The richer cards (with a percentile and an
-  // explanation) win, so this runs topline, efficiency, analytics, even though
-  // Analytics now renders first: it keeps the stats only it carries.
+  // explanation) win, so this runs topline, efficiency, analytics: Analytics
+  // keeps only the stats it alone carries.
   const keepNew = firstShowing(['BIQ']);
   const toplineStats = keepNew(player.stats ?? []);
   const efficiencyStats = advanced ? keepNew(advanced.efficiency) : [];
@@ -157,11 +157,11 @@ export default async function PlayerPage({ params }: { params: { id: string } })
   const history = rated ? player.biqHistory ?? [] : [];
   const shotsShown = Boolean(advanced?.shotProfile.some((zone) => zone.attempts > 0));
   const jumpLinks = [
-    ...(analyticsBlocks.length ? [{ id: 'analytics', label: 'Analytics' }] : []),
-    { id: 'topline', label: 'Topline' },
     ...(history.length > 1 ? [{ id: 'seasons', label: 'By season' }] : []),
     { id: 'breakdown', label: 'Breakdown' },
     ...(similar.length ? [{ id: 'similar', label: 'Similar' }] : []),
+    { id: 'topline', label: 'Topline' },
+    ...(analyticsBlocks.length ? [{ id: 'analytics', label: 'Analytics' }] : []),
     ...(advanced ? [{ id: 'per100', label: 'Per 100' }, { id: 'efficiency', label: 'Efficiency' }] : []),
     ...(shotsShown ? [{ id: 'shots', label: 'Shots' }] : []),
     ...(advanced?.onOff ? [{ id: 'onoff', label: 'On / off' }] : []),
@@ -174,24 +174,17 @@ export default async function PlayerPage({ params }: { params: { id: string } })
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       <JsonLd data={profileJsonLd} />
 
-      {/* ---------------- COVER ---------------- */}
-      <section style={{ padding: '56px 0 40px' }}>
-        <p className="biq-mono">
+      {/* ---------------- COVER ----------------
+          Who he is and what to do next on the left; the verdict (BIQ, tier,
+          percentile, leaderboard place) in its own card on the right. */}
+      <section style={{ padding: '32px 0 36px' }}>
+        <p className="biq-eyebrow">
           {joinMeta(season, dataThrough ? `Through ${dataThrough}` : null)}
         </p>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
-            gap: 40,
-            marginTop: 28,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 24, minWidth: 0 }}>
-            <SubjectPhoto id={player.id} name={player.name} size={132} />
+        <div className="player-cover">
+          <div className="player-id">
+            <SubjectPhoto id={player.id} name={player.name} size={112} />
             <div style={{ minWidth: 0 }}>
               <h1 className="biq-display biq-hero-size">{player.name}</h1>
               <p style={{ marginTop: 8, fontSize: 15, color: 'var(--fog)' }}>
@@ -201,46 +194,48 @@ export default async function PlayerPage({ params }: { params: { id: string } })
                   `${gamesPlayed} ${gamesPlayed === 1 ? 'game' : 'games'} played`,
                 )}
               </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
+                {gamesPlayed > 0 ? (
+                  <Link href={`/compare?a=${player.id}&b=${compareWith}`} className="biq-btn">
+                    Compare this player
+                  </Link>
+                ) : null}
+                <Link href="/players" className="biq-btn-ghost">
+                  All players
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div>
+          <div className="biq-module player-verdict-card">
             {rated ? (
-              <ScoreMeter
-                value={player.biqScore}
-                label="BIQ SCORE"
-                tier={player.biqTier}
-                size="xl"
-                align="right"
-                className="player-verdict"
-              />
-            ) : null}
+              <ScoreMeter value={player.biqScore} label="BIQ SCORE" tier={player.biqTier} size="lg" />
+            ) : (
+              // No grade to show: the API's 50.0 here is a placeholder.
+              <div>
+                <p className="biq-eyebrow">BIQ score</p>
+                <div style={{ marginTop: 10 }}>
+                  <span className="biq-chip">Not yet rated</span>
+                </div>
+              </div>
+            )}
             {biqRank || (rated && lowSample) ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, marginTop: 12 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 12 }}>
                 {biqRank ? <span className="biq-mono">{biqRank} among rotation players</span> : null}
                 {rated && lowSample ? <LowSampleMark /> : null}
               </div>
             ) : null}
-            {!rated ? (
-              // No grade to show: the API's 50.0 here is a placeholder.
-              <div className="player-verdict" style={{ textAlign: 'right' }}>
-                <p className="biq-mono">BIQ score</p>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
-                  <span className="biq-chip">Not yet rated</span>
-                </div>
-              </div>
+            {rankEntry || leaders.length ? (
+              <p className="player-rank-line">
+                <Link href="/leaderboard" className="biq-cta" style={{ fontSize: 13 }}>
+                  {rankEntry
+                    ? `Leaderboard #${rankIndex + 1} · rank score ${rankEntry.biqRankScore.toFixed(1)}`
+                    : leaders.length < LEADERS_LIMIT
+                      ? 'Not qualified for the leaderboard'
+                      : `Not in the top ${LEADERS_LIMIT}`}
+                </Link>
+              </p>
             ) : null}
-            <p className="biq-mono player-rank-line">
-              {rankEntry ? (
-                <Link href="/leaderboard" className="biq-link">
-                  Leaderboard #{rankIndex + 1} · rank score {rankEntry.biqRankScore.toFixed(1)}
-                </Link>
-              ) : leaders.length ? (
-                <Link href="/leaderboard" className="biq-link">
-                  {leaders.length < LEADERS_LIMIT ? 'Not qualified for the leaderboard' : `Not in the top ${LEADERS_LIMIT}`}
-                </Link>
-              ) : null}
-            </p>
           </div>
         </div>
 
@@ -249,7 +244,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
             gap: 16,
-            marginTop: 40,
+            marginTop: 24,
           }}
         >
           {/* Form and consistency need games; with none they would only say so twice. */}
@@ -273,7 +268,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
               own further down; the old one-line "read" only restated the tier. */}
           {player.insight && gamesPlayed > 0 ? (
             <div className="biq-card" style={{ padding: 20, borderLeft: '3px solid var(--key)' }}>
-              <p className="biq-mono">Analyst note</p>
+              <p className="biq-mono">Standout Stat</p>
               <p style={{ marginTop: 10, fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2)' }}>
                 {player.insight}
               </p>
@@ -281,16 +276,6 @@ export default async function PlayerPage({ params }: { params: { id: string } })
           ) : null}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
-          {gamesPlayed > 0 ? (
-            <Link href={`/compare?a=${player.id}&b=${compareWith}`} className="biq-btn">
-              Compare this player
-            </Link>
-          ) : null}
-          <Link href="/players" className="biq-btn-ghost">
-            All players
-          </Link>
-        </div>
       </section>
 
       {gamesPlayed > 0 ? (
@@ -302,35 +287,6 @@ export default async function PlayerPage({ params }: { params: { id: string } })
             </a>
           ))}
         </nav>
-
-        {/* ---------------- ANALYTICS — first, it's what people come for ---------------- */}
-        {analyticsBlocks.length ? (
-          <section id="analytics" className="biq-anchor" style={{ padding: '40px 0' }}>
-            <SectionHeader title="Analytics" />
-            {analyticsBlocks.map((block) => (
-              <div key={block.title} style={{ marginTop: 32 }}>
-                <p className="biq-mono biq-signal" style={{ marginBottom: 14 }}>{block.title}</p>
-                <RuleGrid>
-                  {block.stats.map((stat) => (
-                    <StatCell key={`${block.title}-${stat.label}`} {...stat} />
-                  ))}
-                </RuleGrid>
-              </div>
-            ))}
-          </section>
-        ) : null}
-
-        {/* ---------------- TOPLINE ---------------- */}
-        <section id="topline" className="biq-anchor" style={{ padding: '40px 0' }}>
-          <SectionHeader title="Topline" />
-          <div style={{ marginTop: 24 }}>
-            <RuleGrid min={300}>
-              {toplineStats.map((stat) => (
-                <StatCell key={stat.label} {...stat} />
-              ))}
-            </RuleGrid>
-          </div>
-        </section>
 
         {/* ---------------- BIQ BY SEASON ---------------- */}
         {history.length > 1 ? (
@@ -359,7 +315,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
                   </span>
                   <span className="biq-weight-bar">
                     <MeterBar value={component.score} />
-                    <span className="biq-mono" style={{ display: 'block', marginTop: 6, fontSize: 10 }}>
+                    <span className="biq-mono" style={{ display: 'block', marginTop: 6, fontSize: 12 }}>
                       Weight {Math.round(component.weight * 100)}%
                     </span>
                   </span>
@@ -381,6 +337,35 @@ export default async function PlayerPage({ params }: { params: { id: string } })
               like him.
             </p>
             <SimilarPlayers playerId={player.id} players={similar} />
+          </section>
+        ) : null}
+
+        {/* ---------------- TOPLINE ---------------- */}
+        <section id="topline" className="biq-anchor" style={{ padding: '40px 0' }}>
+          <SectionHeader title="Topline" />
+          <div style={{ marginTop: 24 }}>
+            <RuleGrid min={300}>
+              {toplineStats.map((stat) => (
+                <StatCell key={stat.label} {...stat} />
+              ))}
+            </RuleGrid>
+          </div>
+        </section>
+
+        {/* ---------------- ANALYTICS ---------------- */}
+        {analyticsBlocks.length ? (
+          <section id="analytics" className="biq-anchor" style={{ padding: '40px 0' }}>
+            <SectionHeader title="Analytics" />
+            {analyticsBlocks.map((block) => (
+              <div key={block.title} style={{ marginTop: 32 }}>
+                <p className="biq-mono biq-signal" style={{ marginBottom: 14 }}>{block.title}</p>
+                <RuleGrid>
+                  {block.stats.map((stat) => (
+                    <StatCell key={`${block.title}-${stat.label}`} {...stat} />
+                  ))}
+                </RuleGrid>
+              </div>
+            ))}
           </section>
         ) : null}
 
@@ -464,7 +449,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
                     {split.value}
                   </p>
                   {split.games != null ? (
-                    <p className="biq-mono" style={{ marginTop: 8, fontSize: 10 }}>
+                    <p className="biq-mono" style={{ marginTop: 8, fontSize: 12 }}>
                       {split.games} {split.games === 1 ? 'game' : 'games'}
                     </p>
                   ) : null}

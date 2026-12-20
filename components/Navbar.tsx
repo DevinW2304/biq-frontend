@@ -5,17 +5,18 @@ import { NavLinks } from '@/components/NavLinks';
 import { NavSearch } from '@/components/NavSearch';
 
 const navStyles = `
-  .nav-link { color: var(--ink-2); font-size: 14px; font-weight: 500; transition: color 0.15s ease; }
-  .nav-link:hover, .nav-link:focus-visible { color: var(--ink); }
-  .nav-link[aria-current="page"] {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--key);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 8px;
+  .nav-link {
+    display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 8px;
+    color: var(--ink-2); font-size: 14px; font-weight: 500;
+    transition: color 0.15s ease, background 0.15s ease;
   }
-  .nav-link-live { color: var(--key); }
-  .nav-link-live:hover, .nav-link-live:focus-visible { color: var(--key-deep); }
+  .nav-link:hover, .nav-link:focus-visible { color: var(--ink); background: var(--card); }
+  .nav-link[aria-current="page"] { color: var(--ink); background: var(--panel); }
+  /* HoopCoach is another site: an outlined button with an outbound mark. */
+  .nav-link-live { margin-left: 6px; border: 1px solid var(--line-strong); color: var(--ink); gap: 6px; }
+  .nav-link-live::after { content: '\\2197'; font-size: 12px; color: var(--key); }
+  .nav-link-live:hover, .nav-link-live:focus-visible { border-color: var(--fog); background: var(--card); }
+  .nav-panel .nav-link-live { margin-left: 0; border: 0; }
   .nav-search::placeholder { color: var(--fog); }
   .nav-search:focus { border-color: var(--key); }
   .nav-search-form { display: flex; }
@@ -114,8 +115,8 @@ export function Navbar() {
           </span>
         </Link>
 
-        <div className="nav-desktop" style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <nav style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+        <div className="nav-desktop" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <nav style={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
             <NavLinks links={navLinks} className="nav-link" />
           </nav>
 

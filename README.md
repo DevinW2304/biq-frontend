@@ -130,7 +130,6 @@ components/           navigation, search, starting five, leaderboard views, team
   biq/                shared UI pieces
 lib/                  API client, types, and the tested logic
 assets/fonts/         Bricolage Grotesque, for the share images
-docs/superpowers/     design specs and plans from past UI work
 screenshots/          images used in this README
 ```
 

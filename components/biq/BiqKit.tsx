@@ -63,7 +63,7 @@ export function ScoreMeter({
 }) {
   return (
     <div className={className} style={{ textAlign: align, minWidth: 0 }}>
-      {label ? <p className="biq-mono">{label}</p> : null}
+      {label ? <p className="biq-eyebrow">{label}</p> : null}
       <div
         style={{
           display: 'flex',
@@ -96,7 +96,7 @@ export function ScoreMeter({
 }
 
 /* ------------------------------------------------------------------ */
-/* SectionHeader: small-caps label over the section title. Static.     */
+/* SectionHeader: a rule, then an eyebrow label over the section title. */
 /* ------------------------------------------------------------------ */
 
 export function SectionHeader({
@@ -111,7 +111,7 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={className}>
+    <div className={`biq-section-head ${className}`}>
       <div
         style={{
           display: 'flex',
@@ -122,14 +122,13 @@ export function SectionHeader({
         }}
       >
         <div>
-          {label ? <p className="biq-mono">{label}</p> : null}
-          <h2 className="biq-display biq-h2-size" style={{ marginTop: 6 }}>
+          {label ? <p className="biq-eyebrow">{label}</p> : null}
+          <h2 className="biq-display biq-h2-size" style={{ marginTop: label ? 6 : 0 }}>
             {title}
           </h2>
         </div>
         {action ?? null}
       </div>
-      <hr className="biq-rule-line" style={{ marginTop: 16 }} />
     </div>
   );
 }

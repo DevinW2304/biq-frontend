@@ -44,7 +44,7 @@ function WeightRows({ rows }: { rows: ModelComponent[] }) {
 }
 
 // When BIQ was last checked against on-court results, in plain words.
-const VALIDATED = 'in December 2026 on two seasons';
+const VALIDATED = 'in December 2026 on eight seasons (2018-19 to 2025-26)';
 
 const LEAVES_OUT = [
   ['Most of defense', 'Steals and blocks are the only defensive inputs. Positioning, rim protection and guarding the other team\'s best player don\'t show up.'],
@@ -61,12 +61,12 @@ export default async function ModelPage() {
   return (
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- COVER ---------------- */}
-      <section style={{ padding: '56px 0 40px' }}>
-        <p className="biq-mono">BIQ</p>
-        <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '15ch' }}>
+      <section className="biq-page-head">
+        <p className="biq-eyebrow">BIQ</p>
+        <h1 className="biq-display biq-hero-size" style={{ maxWidth: '15ch' }}>
           Methodology
         </h1>
-        <p style={{ marginTop: 18, maxWidth: '62ch', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2)' }}>
+        <p style={{ marginTop: 12, maxWidth: '62ch', fontSize: 16, lineHeight: 1.65, color: 'var(--ink-2)' }}>
           BIQ rates a player&apos;s season from 0 to 100. Each input is a percentile against the
           league&apos;s rotation players, blended with the weights below. A second blend, rank
           score, orders the leaderboard.

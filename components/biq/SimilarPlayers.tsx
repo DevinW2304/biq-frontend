@@ -19,7 +19,7 @@ export function SimilarPlayers({ playerId, players }: { playerId: number; player
             <Link href={`/players/${match.id}`} className="biq-link" style={{ color: 'var(--ink)', fontWeight: 600, fontSize: 15 }}>
               {match.name}
             </Link>
-            <p className="biq-mono" style={{ marginTop: 4, fontSize: 10 }}>
+            <p className="biq-mono" style={{ marginTop: 4, fontSize: 12 }}>
               {match.team} · {matchLabel(match.difference)}
             </p>
           </div>
@@ -27,11 +27,11 @@ export function SimilarPlayers({ playerId, players }: { playerId: number; player
             <p className="biq-num" style={{ fontSize: 20, fontWeight: 600, color: match.biqLowSample ? 'var(--fog)' : 'var(--key)' }}>
               {match.biqScore.toFixed(1)}
             </p>
-            <p className="biq-mono" style={{ marginTop: 2, fontSize: 9 }}>BIQ</p>
+            <p className="biq-mono" style={{ marginTop: 2, fontSize: 12 }}>BIQ</p>
           </div>
           <div className="biq-similar-actions">
             {match.biqLowSample ? <LowSampleMark /> : null}
-            <Link href={`/compare?a=${playerId}&b=${match.id}`} className="biq-link biq-mono" style={{ fontSize: 10 }}>
+            <Link href={`/compare?a=${playerId}&b=${match.id}`} className="biq-btn-ghost biq-btn-sm">
               Compare
             </Link>
           </div>

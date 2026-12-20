@@ -49,15 +49,13 @@ export function TeamIndex({ teams }: { teams: TeamLeaderboardEntry[] }) {
             fontSize: 15,
           }}
         />
-        <div role="group" aria-label="Conference" style={{ display: 'flex', gap: 8 }}>
+        <div role="group" aria-label="Conference" className="biq-segmented">
           {CONFERENCES.map((option) => (
             <button
               key={option}
               type="button"
-              className="biq-btn-ghost"
               aria-pressed={conference === option}
               onClick={() => setConference(option)}
-              style={{ padding: '10px 16px', fontSize: 13 }}
             >
               {option}
             </button>
@@ -83,7 +81,7 @@ export function TeamIndex({ teams }: { teams: TeamLeaderboardEntry[] }) {
           {shown.map((team) => (
             <li key={team.id} className="biq-row">
               <Link href={`/teams/${team.id}`} className="biq-ledger-link">
-                <span className="biq-rank" style={{ fontSize: 15 }}>
+                <span className="biq-rank" style={{ fontSize: 14 }}>
                   {String(teams.indexOf(team) + 1).padStart(2, '0')}
                 </span>
                 <span
@@ -92,12 +90,12 @@ export function TeamIndex({ teams }: { teams: TeamLeaderboardEntry[] }) {
                   style={{
                     display: 'grid',
                     placeItems: 'center',
-                    width: 52,
-                    height: 52,
+                    width: 40,
+                    height: 40,
                     border: '1px solid var(--line)',
                     borderRadius: 'var(--radius)',
                     background: 'var(--panel)',
-                    fontSize: 13,
+                    fontSize: 11,
                     fontWeight: 600,
                   }}
                 >
@@ -116,14 +114,14 @@ export function TeamIndex({ teams }: { teams: TeamLeaderboardEntry[] }) {
                     className="biq-num"
                     style={{
                       display: 'block',
-                      fontSize: 22,
+                      fontSize: 20,
                       fontWeight: 600,
                       color: team.netRating > 0 ? 'var(--up)' : team.netRating < 0 ? 'var(--down)' : 'var(--ink)',
                     }}
                   >
                     {signed(team.netRating)}
                   </span>
-                  <span className="biq-mono" style={{ display: 'block', marginTop: 6, fontSize: 9 }}>
+                  <span className="biq-mono" style={{ display: 'block', marginTop: 5, fontSize: 12 }}>
                     Net · Off {team.offRating.toFixed(1)} · Def {team.defRating.toFixed(1)}
                   </span>
                 </span>

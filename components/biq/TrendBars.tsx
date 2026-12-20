@@ -1,5 +1,8 @@
 // Static trend bar chart: quiet sand bars, the latest game in key blue,
-// mono value and G1..Gn labels. Server-component safe.
+// mono value and the opponent under each bar. Server-component safe.
+// Screen readers get the chart as one sentence naming every game. Columns
+// are minmax(0, 1fr) so each label stays under its own bar on a phone.
+import { describeTrend, trendGame, trendLabel } from '@/lib/trend';
 import { TrendPoint } from '@/lib/types';
 
 export function TrendBars({
@@ -16,11 +19,11 @@ export function TrendBars({
   const max = Math.max(1, ...trend.map((t) => t.value));
 
   return (
-    <div>
+    <div role="img" aria-label={describeTrend(trend)}>
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${trend.length}, 1fr)`,
+          gridTemplateColumns: `repeat(${trend.length}, minmax(0, 1fr))`,
           gap: 12,
           alignItems: 'end',
           height,
@@ -32,6 +35,7 @@ export function TrendBars({
           return (
             <div
               key={`${point.label}-${index}`}
+              title={`${trendGame(point, index)}: ${point.value.toFixed(0)}`}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -64,14 +68,18 @@ export function TrendBars({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${trend.length}, 1fr)`,
+          gridTemplateColumns: `repeat(${trend.length}, minmax(0, 1fr))`,
           gap: 12,
           marginTop: 10,
         }}
       >
-        {trend.map((_, index) => (
-          <span key={`label-${index}`} className="biq-mono" style={{ textAlign: 'center', fontSize: 10 }}>
-            G{index + 1}
+        {trend.map((point, index) => (
+          <span
+            key={`label-${index}`}
+            className="biq-eyebrow"
+            style={{ textAlign: 'center', fontSize: 10.5, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}
+          >
+            {trendLabel(point, index)}
           </span>
         ))}
       </div>

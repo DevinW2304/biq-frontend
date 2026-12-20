@@ -29,12 +29,12 @@ export default async function TeamsPage() {
   return (
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- COVER ---------------- */}
-      <section style={{ padding: '56px 0 40px' }}>
-        {season ? <p className="biq-mono">{season}</p> : null}
-        <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '16ch' }}>
+      <section className="biq-page-head">
+        {season ? <p className="biq-eyebrow">{season}</p> : null}
+        <h1 className="biq-display biq-hero-size" style={{ maxWidth: '16ch' }}>
           Teams
         </h1>
-        <p style={{ marginTop: 18, maxWidth: '60ch', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2)' }}>
+        <p style={{ marginTop: 12, maxWidth: '60ch', fontSize: 16, lineHeight: 1.65, color: 'var(--ink-2)' }}>
           Net rating is the point margin per 100 possessions.
         </p>
       </section>

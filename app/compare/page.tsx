@@ -42,9 +42,9 @@ function leaderMatchups(leaders: BIQLeaderboardEntry[]) {
 
 function MatchupLinks({ matchups }: { matchups: { href: string; label: string }[] }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginTop: 20 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 20 }}>
       {matchups.map((matchup) => (
-        <Link key={matchup.href} href={matchup.href} className="biq-link" style={{ fontSize: 14 }}>
+        <Link key={matchup.href} href={matchup.href} className="biq-btn-ghost biq-btn-sm">
           {matchup.label}
         </Link>
       ))}
@@ -125,7 +125,7 @@ function SubjectCard({
         </p>
         <MeterBar value={player.recentFormScore ?? 0} />
         {player.recentFormScore == null ? (
-          <p className="biq-mono" style={{ marginTop: 6, fontSize: 10 }}>Needs a few more games</p>
+          <p className="biq-mono" style={{ marginTop: 6, fontSize: 12 }}>Needs a few more games</p>
         ) : null}
       </div>
 
@@ -226,8 +226,8 @@ export default async function ComparePage({
 
           {/* ---------------- THE VERDICT ---------------- */}
           <section style={{ padding: '0 0 48px' }}>
-            <div className="biq-card" style={{ padding: 28, borderLeft: '3px solid var(--key)' }}>
-              <p className="biq-mono biq-signal">The verdict</p>
+            <div className="biq-module" style={{ padding: 28, borderLeft: '3px solid var(--key)' }}>
+              <p className="biq-eyebrow biq-signal">The verdict</p>
               <p className="biq-display" style={{ marginTop: 10, fontSize: 'clamp(18px, 2vw, 24px)' }}>
                 {advantageLine(compare.playerA, compare.playerB)}
               </p>
@@ -254,7 +254,7 @@ export default async function ComparePage({
           rather than an empty page under the picker. */}
       {!playerA && !playerB ? (
         <section style={{ padding: '8px 0 88px' }}>
-          <p className="biq-mono">Close races</p>
+          <p className="biq-eyebrow">Close races</p>
           <MatchupLinks matchups={matchups} />
         </section>
       ) : null}

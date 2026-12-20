@@ -1,6 +1,11 @@
 export type TrendPoint = {
+  /** The opponent's abbreviation ("CHA"); "G1".. from older APIs. */
   label: string;
   value: number;
+  /** "2026-12-18"; absent from older API responses. */
+  gameDate?: string | null;
+  /** "OKC @ CHA" away, "OKC vs. SAC" at home. */
+  matchup?: string | null;
 };
 
 export type StatCardData = {

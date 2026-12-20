@@ -41,7 +41,7 @@ export function PercentileMark({ value }: { value: number }) {
   return (
     <div style={{ marginTop: 10 }}>
       <MeterBar value={value} />
-      <p className="biq-mono" style={{ marginTop: 6, fontSize: 10 }}>
+      <p className="biq-mono" style={{ marginTop: 6, fontSize: 12 }}>
         {percentileLabel(value)}
       </p>
     </div>
@@ -83,7 +83,7 @@ export function StatCell({
         {value}
       </p>
       {subtext ? (
-        <p className="biq-mono" style={{ marginTop: 8, fontSize: 10 }}>{subtext}</p>
+        <p className="biq-mono" style={{ marginTop: 8, fontSize: 12 }}>{subtext}</p>
       ) : null}
       {percentile != null ? <PercentileMark value={percentile} /> : null}
       {description ? (

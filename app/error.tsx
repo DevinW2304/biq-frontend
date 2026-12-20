@@ -47,7 +47,7 @@ export default function GlobalError({
         </div>
 
         {error.digest ? (
-          <p className="biq-mono" style={{ marginTop: 24, fontSize: 10 }}>
+          <p className="biq-mono" style={{ marginTop: 24, fontSize: 12 }}>
             Reference: {error.digest}
           </p>
         ) : null}

@@ -89,15 +89,15 @@ export function ComparePlayerPicker({
   }
 
   return (
-    <section style={{ padding: '56px 0 0', borderBottom: '1px solid var(--line)' }}>
-      {season ? <p className="biq-mono">{season}</p> : null}
+    <section style={{ padding: '36px 0 0', borderBottom: '1px solid var(--line)' }}>
+      {season ? <p className="biq-eyebrow">{season}</p> : null}
 
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))',
-          gap: 48,
-          padding: '20px 0 48px',
+          gap: 40,
+          padding: '10px 0 40px',
         }}
       >
         <div>
@@ -105,11 +105,11 @@ export function ComparePlayerPicker({
             Compare
           </h1>
 
-          <p style={{ marginTop: 20, maxWidth: '52ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>
+          <p style={{ marginTop: 12, maxWidth: '52ch', fontSize: 16, lineHeight: 1.65, color: 'var(--ink-2)' }}>
             Pick two players to see their BIQ, form and stats side by side.
           </p>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 20, alignItems: 'center' }}>
             <button
               type="button"
               onClick={submitCompare}
@@ -126,8 +126,7 @@ export function ComparePlayerPicker({
             <button
               type="button"
               onClick={() => router.push('/compare?a=2544&b=201939')}
-              className="biq-link"
-              style={{ background: 'transparent', border: 0, cursor: 'pointer', fontSize: 14 }}
+              className="biq-btn-ghost"
             >
               Load LeBron vs Curry
             </button>

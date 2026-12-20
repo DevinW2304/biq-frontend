@@ -83,12 +83,12 @@ export default async function PlayersPage({
   return (
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- SEARCH ---------------- */}
-      <section style={{ padding: '56px 0 40px' }}>
-        {season ? <p className="biq-mono">{season}</p> : null}
-        <h1 className="biq-display biq-h2-size" style={{ marginTop: 12 }}>
+      <section className="biq-page-head">
+        {season ? <p className="biq-eyebrow">{season}</p> : null}
+        <h1 className="biq-display biq-hero-size">
           Players
         </h1>
-        <p style={{ marginTop: 14, maxWidth: '60ch', fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)' }}>
+        <p style={{ marginTop: 12, maxWidth: '60ch', fontSize: 16, lineHeight: 1.65, color: 'var(--ink-2)' }}>
           Search by name, or browse every active player below. For who is playing best right now,
           see the <Link href="/leaderboard" className="biq-link">leaderboard</Link>.
         </p>
@@ -116,9 +116,7 @@ export default async function PlayersPage({
                     <span className="biq-ledger-name">{team.name}</span>
                     <span className="biq-ledger-meta">{joinMeta(team.conference, team.division)}</span>
                   </span>
-                  <span className="biq-link biq-ledger-score" style={{ fontSize: 14, textAlign: 'right' }}>
-                    Open team
-                  </span>
+                  <span className="biq-ledger-score biq-sr-only">Open team</span>
                 </Link>
               </li>
             ))}
@@ -138,10 +136,10 @@ export default async function PlayersPage({
             {results.map((player, index) => (
               <li key={player.id} className="biq-row">
                 <Link href={`/players/${player.id}`} className="biq-ledger-link">
-                  <span className="biq-rank" style={{ fontSize: 15 }}>
+                  <span className="biq-rank" style={{ fontSize: 14 }}>
                     {String(offset + index + 1).padStart(2, '0')}
                   </span>
-                  <SubjectPhoto id={player.id} name={player.name} size={52} />
+                  <SubjectPhoto id={player.id} name={player.name} size={40} />
                   <span style={{ minWidth: 0 }}>
                     <span className="biq-ledger-name">{player.name}</span>
                     <span className="biq-ledger-meta">
@@ -154,9 +152,7 @@ export default async function PlayersPage({
                       )}
                     </span>
                   </span>
-                  <span className="biq-link biq-ledger-score" style={{ fontSize: 14, textAlign: 'right' }}>
-                    Open profile
-                  </span>
+                  <span className="biq-ledger-score biq-sr-only">Open profile</span>
                 </Link>
               </li>
             ))}
@@ -169,7 +165,7 @@ export default async function PlayersPage({
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginTop: 24 }}
             >
               {page > 1 ? (
-                <Link href={pageHref(q, page - 1)} className="biq-link">Previous</Link>
+                <Link href={pageHref(q, page - 1)} className="biq-btn-ghost biq-btn-sm">Previous</Link>
               ) : (
                 <span />
               )}
@@ -177,7 +173,7 @@ export default async function PlayersPage({
                 Page {page} of {pageCount}
               </span>
               {page < pageCount ? (
-                <Link href={pageHref(q, page + 1)} className="biq-link">Next</Link>
+                <Link href={pageHref(q, page + 1)} className="biq-btn-ghost biq-btn-sm">Next</Link>
               ) : (
                 <span />
               )}

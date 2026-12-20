@@ -44,14 +44,12 @@ function parseView(value: string | undefined): ViewKey {
 
 function ViewSwitch({ active }: { active: ViewKey }) {
   return (
-    <nav aria-label="Leaderboard view" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+    <nav aria-label="Leaderboard view" className="biq-segmented">
       {VIEWS.map((view) => (
         <Link
           key={view.key}
           href={view.href}
-          className="biq-btn-ghost"
           aria-current={view.key === active ? 'page' : undefined}
-          style={{ padding: '8px 16px', fontSize: 13 }}
         >
           {view.label}
         </Link>
@@ -66,10 +64,10 @@ function ListView({ players }: { players: BIQLeaderboardEntry[] }) {
       {players.map((player, index) => (
         <li key={player.id} className="biq-row">
           <Link href={`/players/${player.id}`} className="biq-ledger-link">
-            <span className="biq-rank" style={{ fontSize: 15 }}>
+            <span className="biq-rank" style={{ fontSize: 14 }}>
               {String(index + 1).padStart(2, '0')}
             </span>
-            <SubjectPhoto id={player.id} name={player.name} size={52} />
+            <SubjectPhoto id={player.id} name={player.name} size={40} />
             <span style={{ minWidth: 0 }}>
               <span className="biq-ledger-name">{player.name}</span>
               <span className="biq-ledger-meta">
@@ -77,7 +75,7 @@ function ListView({ players }: { players: BIQLeaderboardEntry[] }) {
               </span>
               {player.reason ? (
                 <span
-                  style={{ display: 'block', marginTop: 6, maxWidth: '62ch', fontSize: 13, lineHeight: 1.55, color: 'var(--ink-2)' }}
+                  style={{ display: 'block', marginTop: 4, maxWidth: '62ch', fontSize: 13, lineHeight: 1.5, color: 'var(--ink-2)' }}
                 >
                   {player.reason}
                 </span>
@@ -86,14 +84,14 @@ function ListView({ players }: { players: BIQLeaderboardEntry[] }) {
             <span className="biq-ledger-score">
               <span
                 className="biq-num biq-signal"
-                style={{ display: 'block', fontSize: 22, fontWeight: 600, textAlign: 'right' }}
+                style={{ display: 'block', fontSize: 20, fontWeight: 600, textAlign: 'right' }}
               >
                 {player.biqRankScore.toFixed(1)}
               </span>
               <span style={{ display: 'block', marginTop: 6 }}>
                 <MeterBar value={player.biqRankScore} />
               </span>
-              <span className="biq-mono" style={{ display: 'block', marginTop: 6, fontSize: 9, textAlign: 'right' }}>
+              <span className="biq-mono" style={{ display: 'block', marginTop: 5, fontSize: 12, textAlign: 'right' }}>
                 Rank score · BIQ {player.biqScore.toFixed(1)}
               </span>
             </span>
@@ -252,20 +250,20 @@ export default async function LeaderboardPage({
   return (
     <main className="biq-page" style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px' }}>
       {/* ---------------- COVER ---------------- */}
-      <section style={{ padding: '56px 0 40px' }}>
-        {season ? <p className="biq-mono">{season}</p> : null}
-        <h1 className="biq-display biq-hero-size" style={{ marginTop: 12, maxWidth: '16ch' }}>
+      <section className="biq-page-head">
+        {season ? <p className="biq-eyebrow">{season}</p> : null}
+        <h1 className="biq-display biq-hero-size" style={{ maxWidth: '16ch' }}>
           Leaderboard
         </h1>
-        <p style={{ marginTop: 18, maxWidth: '62ch', fontSize: 16, lineHeight: 1.7, color: 'var(--ink-2)' }}>
+        <p style={{ marginTop: 12, maxWidth: '62ch', fontSize: 16, lineHeight: 1.65, color: 'var(--ink-2)' }}>
           Ordered by rank score: BIQ blended with how much of an offense a player carries.
           {model ? ` Players need ${describeGate(model)} to qualify.` : ' Only high-minute regulars qualify.'}
         </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginTop: 20 }}>
-          <Link href="/model#rank-score" className="biq-link" style={{ fontSize: 14 }}>
+        <div className="biq-page-actions">
+          <Link href="/model#rank-score" className="biq-cta">
             How rank score works
           </Link>
-          <Link href="/players" className="biq-link" style={{ fontSize: 14 }}>
+          <Link href="/players" className="biq-cta">
             Search every player
           </Link>
         </div>

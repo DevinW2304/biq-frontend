@@ -14,3 +14,6 @@ tsconfig.tsbuildinfo
 
 # Local planning and mockup scratch
 .superpowers/
+CLAUDE.md
+.mcp.json
+docs/superpowers/

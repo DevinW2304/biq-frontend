@@ -8,8 +8,11 @@ export const SITE_URL = (
 
 export const SITE_NAME = 'BIQ';
 
-export const SITE_DESCRIPTION =
-  'BIQ, the Basketball Intelligence Quotient: one number for what an NBA player is worth, with the work shown.';
+/** When the privacy policy and terms last changed (YYYY-MM-DD). */
+export const LEGAL_UPDATED = '2026-12-20';
+
+/** Shown on the contact page, the footer and the privacy policy. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'devin.washington.eto@gmail.com';
 
 /**
  * Title, description, canonical and Open Graph for one page. Next copies a
@@ -38,7 +41,7 @@ export function pageMetadata({
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
-      title: `${title} · ${SITE_NAME}`,
+      title: `${title} | ${SITE_NAME}`,
       description,
       url: path,
       images: [image],

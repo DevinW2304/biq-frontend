@@ -95,7 +95,7 @@ export function StartingFive({
             <li key={player.id}>
               <Link href={`/players/${player.id}`} className={`biq-five-row${i === 0 ? ' is-top' : ''}`}>
                 <span className="biq-five-n">{i + 1}</span>
-                <SubjectPhoto id={player.id} name={player.name} size={40} cutout />
+                <SubjectPhoto id={player.id} name={player.name} size={40} cutout decorative />
                 <span className="biq-five-who">
                   <span className="biq-five-name">{player.name}</span>
                   <span className="biq-five-role">

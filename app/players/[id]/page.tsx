@@ -18,6 +18,7 @@ import { RuleGrid, StatCell } from '@/components/biq/StatGrid';
 import { TrendBars } from '@/components/biq/TrendBars';
 import { JsonLd } from '@/components/JsonLd';
 import { pageMetadata, SITE_URL } from '@/lib/site';
+import { playerDescription, playerTitle } from '@/lib/meta';
 
 // A 0-100 score that the API withholds until there are enough games for it.
 function ScoreCard({ label, value, caption, pending }: {
@@ -72,8 +73,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   try {
     const player = await fetchPlayer(params.id);
     return pageMetadata({
-      title: `${player.name} player profile`,
-      description: `${player.name} (${[teamLabel(player), knownPosition(player.position)].filter(Boolean).join(', ')}): ${isRated(player) ? `BIQ ${player.biqScore.toFixed(1)}, ${player.biqTier}` : 'not yet rated'}. Recent form, efficiency, splits and game log.`,
+      title: playerTitle(player),
+      description: playerDescription(player),
       path: `/players/${player.id}`,
       image: `/players/${player.id}/opengraph-image`,
     });
@@ -184,7 +185,7 @@ export default async function PlayerPage({ params }: { params: { id: string } })
 
         <div className="player-cover">
           <div className="player-id">
-            <SubjectPhoto id={player.id} name={player.name} size={112} />
+            <SubjectPhoto id={player.id} name={player.name} size={112} priority />
             <div style={{ minWidth: 0 }}>
               <h1 className="biq-display biq-hero-size">{player.name}</h1>
               <p style={{ marginTop: 8, fontSize: 15, color: 'var(--fog)' }}>

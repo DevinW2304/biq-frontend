@@ -5,6 +5,7 @@
 // with nothing highlighted) still lists every player match on /players.
 
 import { FormEvent, useState } from 'react';
+import { track } from '@/lib/analytics';
 import { useRouter } from 'next/navigation';
 import { PlayerTypeahead } from '@/components/PlayerTypeahead';
 
@@ -28,6 +29,7 @@ export function PlayerSearchBar({
     event.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
+    track('search_submit', { from: 'search_bar' });
     router.push(resultsHref(trimmed));
   }
 

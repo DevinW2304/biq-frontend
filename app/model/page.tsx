@@ -7,12 +7,13 @@ import Link from 'next/link';
 import { fetchModelSummary } from '@/lib/api';
 import { describeGate, describeLowSample } from '@/lib/model';
 import { pageMetadata } from '@/lib/site';
+import { PAGES } from '@/lib/meta';
 import type { ModelComponent } from '@/lib/types';
 import { MeterBar, SectionHeader } from '@/components/biq/BiqKit';
 
 export const metadata = pageMetadata({
-  title: 'How the model works',
-  description: 'What goes into a BIQ score: engine, creation, efficiency, impact, availability and the rest, and how they are weighted.',
+  title: PAGES.model.title,
+  description: PAGES.model.description,
   path: '/model',
 });
 

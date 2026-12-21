@@ -9,6 +9,7 @@
 // tells screen readers how many matched.
 
 import Link from 'next/link';
+import { track } from '@/lib/analytics';
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import type { SearchPlayerResult, TeamSearchResult } from '@/lib/types';
 import { joinMeta, knownPosition } from '@/lib/format';
@@ -149,6 +150,7 @@ export function PlayerTypeahead({
   function pick(item: Suggestion) {
     setOpen(false);
     setActive(-1);
+    track('search_select', item.kind === 'team' ? { kind: 'team', id: item.team.id } : { kind: 'player', id: item.player.id });
     if (item.kind === 'team') onPickTeam?.(item.team);
     else onPick(item.player);
   }
@@ -249,7 +251,7 @@ export function PlayerTypeahead({
                   ) : (
                     <>
                       <span className="biq-typeahead-photo" aria-hidden="true">
-                        <SubjectPhoto id={item.player.id} name={item.player.name} size={32} />
+                        <SubjectPhoto id={item.player.id} name={item.player.name} size={32} decorative />
                       </span>
                       <span className="biq-typeahead-text">
                         <span className="biq-typeahead-name">{item.player.name}</span>

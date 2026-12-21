@@ -7,6 +7,7 @@ export const revalidate = 300;
 import Link from 'next/link';
 import { fetchCachedJSON, fetchCurrentSeason, fetchLeaders } from '@/lib/api';
 import { pageMetadata } from '@/lib/site';
+import { PAGES } from '@/lib/meta';
 import { BIQLeaderboardEntry, CompareResponse, ComparePlayerCard } from '@/lib/types';
 import { LowSampleMark, MeterBar, ScoreMeter } from '@/components/biq/BiqKit';
 import { EdgeTag, RuleGrid, StatCell } from '@/components/biq/StatGrid';
@@ -156,8 +157,8 @@ function SubjectCard({
 
 // Each ?a=&b= pair is a generated view, not a page worth indexing.
 export const metadata = pageMetadata({
-  title: 'Compare NBA players',
-  description: 'Put two NBA players side by side and see where their BIQ profiles split.',
+  title: PAGES.compare.title,
+  description: PAGES.compare.description,
   path: '/compare',
 });
 

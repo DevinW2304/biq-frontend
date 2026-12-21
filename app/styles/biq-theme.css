@@ -1036,3 +1036,90 @@ a.biq-five-row:focus-visible .biq-five-name { text-decoration: underline; text-u
 }
 /* The jump row already draws a rule; the first section under it needs no second one. */
 .biq-jump + .biq-anchor .biq-section-head { border-top: 0; padding-top: 0; }
+
+/* Phones only: the home page's bottom search bar (components/MobileSearchBar).
+   Fixed, so it takes no space; it hides itself over the hero search, the
+   court and the footer, so nothing it covers stays covered. */
+.biq-mobile-cta { display: none; }
+@media (max-width: 640px) {
+  .biq-mobile-cta {
+    display: block;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 40;
+    padding: 6px;
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+  }
+  .biq-mobile-cta .biq-btn { width: 100%; min-height: 46px; }
+}
+
+/* ---- footer (components/biq/SiteFooter.tsx) ----------------------------- */
+
+.biq-footer { border-top: 1px solid var(--line); background: var(--paper); }
+.biq-footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--fog);
+}
+.biq-footer-links { justify-content: flex-start; gap: 4px 20px; padding-top: 14px; padding-bottom: 24px; }
+.biq-footer-link {
+  font: inherit;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+.biq-footer-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- analytics choice (components/ConsentBanner.tsx) --------------------- */
+
+.biq-consent {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 50;
+  width: min(440px, calc(100vw - 32px));
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.biq-consent-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.biq-consent-actions > button { flex: 1 1 0; }
+
+/* ---- text pages (components/biq/DocPage.tsx) ----------------------------- */
+
+.biq-prose { max-width: 68ch; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); }
+.biq-prose h2 {
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.biq-prose h2:first-child { margin-top: 0; }
+.biq-prose p, .biq-prose ul { margin-top: 12px; }
+.biq-prose ul { padding-left: 20px; list-style: disc; }
+.biq-prose li::marker { color: var(--fog); }
+.biq-prose li + li { margin-top: 6px; }
+.biq-prose strong { color: var(--ink); font-weight: 600; }
+/* Plain text links only; buttons keep their own look. */
+.biq-prose a:not([class]) { color: var(--key-deep); text-decoration: underline; text-underline-offset: 3px; }

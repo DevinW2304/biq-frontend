@@ -36,6 +36,15 @@ export function formatShortDate(isoDate: string | null | undefined): string | nu
   return month ? `${month} ${Number(match[3])}` : null;
 }
 
+/** "2026-12-20" as "December 20, 2026"; null when it isn't a date. */
+export function formatLongDate(isoDate: string | null | undefined): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate ?? '');
+  if (!match) return null;
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const month = months[Number(match[2]) - 1];
+  return month ? `${month} ${Number(match[3])}, ${match[1]}` : null;
+}
+
 /**
  * The API fills a missing position with a placeholder ("Active Player", "N/A",
  * "Player", or empty). None of those is a position, so treat them all as

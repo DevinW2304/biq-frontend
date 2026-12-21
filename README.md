@@ -103,6 +103,9 @@ Then open http://localhost:3000. If the API is running locally on port 8000, the
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | The BIQ API. Production builds log a warning when it isn't set. |
 | `NEXT_PUBLIC_SITE_URL` | `https://biq-mind.vercel.app` | The site's own address, used for the sitemap, canonical links and share images |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | `devin.washington.eto@gmail.com` | The address on the contact page, the footer and the privacy policy |
+| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | (none) | Umami site id. Unset, no analytics load at all; set, they load only after a visitor accepts |
+| `NEXT_PUBLIC_UMAMI_SRC` | `https://cloud.umami.is/script.js` | The Umami script, for a self-hosted Umami |
 
 | Script | Does |
 |---|---|
@@ -119,7 +122,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and eve
 
 ## Deployment
 
-The site is on Vercel at https://biq-mind.vercel.app, with `NEXT_PUBLIC_API_BASE_URL` set in the Vercel project. Vercel Speed Insights is on the home and leaderboard pages.
+The site is on Vercel at https://biq-mind.vercel.app, with `NEXT_PUBLIC_API_BASE_URL` set in the Vercel project. Vercel Speed Insights is on the home and leaderboard pages. It and Umami load only after a visitor accepts analytics in the banner (`components/ConsentBanner.tsx`); the choice is kept in localStorage, and the footer's "Privacy choices" asks again.
 
 ## Project layout
 

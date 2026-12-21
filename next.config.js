@@ -7,6 +7,7 @@ const nextConfig = {
     outputFileTracingIncludes: {
       '/opengraph-image': ['./assets/fonts/*.ttf'],
       '/players/[id]/opengraph-image': ['./assets/fonts/*.ttf'],
+      '/teams/[id]/opengraph-image': ['./assets/fonts/*.ttf'],
     },
   },
   images: {

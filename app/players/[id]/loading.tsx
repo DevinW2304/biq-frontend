@@ -1,29 +1,29 @@
-// Shown while a player profile loads: the cover's outline (photo, name,
-// score) and the cards under it, so the page doesn't sit blank on a slow API.
+// Shown while a player profile loads: the cover (photo, name, buttons and the
+// score card beside them), the score cards and the first section.
 import { LoadingPage, Skeleton, SkeletonHeading, SkeletonRows } from '@/components/biq/Skeleton';
 
 export default function Loading() {
   return (
     <LoadingPage label="Loading player profile">
-      <section style={{ padding: '56px 0 40px' }}>
-        <Skeleton width={280} height={10} />
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 40, marginTop: 28 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 24 }}>
-            <Skeleton width={132} height={132} radius={12} />
+      <section style={{ padding: '32px 0 0' }}>
+        <Skeleton width={200} height={11} />
+        <div className="player-cover" style={{ marginTop: 18 }}>
+          <div className="player-id">
+            <Skeleton width={112} height={112} radius={8} />
             <div>
-              <Skeleton width="min(420px, 50vw)" height={56} />
-              <Skeleton width={220} height={14} style={{ marginTop: 14 }} />
+              <Skeleton width="min(380px, 60vw)" height={44} />
+              <Skeleton width={200} height={15} style={{ marginTop: 10 }} />
+              <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+                <Skeleton width={170} height={42} radius={8} />
+                <Skeleton width={110} height={42} radius={8} />
+              </div>
             </div>
           </div>
-          <div style={{ display: 'grid', justifyItems: 'end', gap: 12 }}>
-            <Skeleton width={80} height={10} />
-            <Skeleton width={220} height={96} />
-            <Skeleton width={300} height={3} />
-          </div>
+          <Skeleton height={216} radius={12} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginTop: 40 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginTop: 24 }}>
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} height={150} radius={8} />
+            <Skeleton key={i} height={145} radius={8} />
           ))}
         </div>
       </section>

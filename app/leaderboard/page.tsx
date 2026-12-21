@@ -6,8 +6,9 @@
 export const revalidate = 300;
 
 import Link from 'next/link';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+import { SpeedInsightsWhenAllowed } from '@/components/Analytics';
 import { fetchCurrentSeason, fetchLeaders, fetchModelSummary } from '@/lib/api';
+import { PAGES } from '@/lib/meta';
 import { describeGate } from '@/lib/model';
 import { pageMetadata } from '@/lib/site';
 import { BIQLeaderboardEntry } from '@/lib/types';
@@ -16,11 +17,14 @@ import { MeterBar, SectionHeader } from '@/components/biq/BiqKit';
 import { SubjectPhoto } from '@/components/biq/SubjectPhoto';
 
 // Every ?view= is the same ranking, so they all canonicalize to one URL.
-export const metadata = pageMetadata({
-  title: 'Leaderboard',
-  description: 'The current BIQ rankings: the NBA\'s highest-minute players ordered by engine, creation, efficiency and impact.',
-  path: '/leaderboard',
-});
+export async function generateMetadata() {
+  const season = await fetchCurrentSeason();
+  return pageMetadata({
+    title: season ? `${PAGES.leaderboard.title} ${season}` : PAGES.leaderboard.title,
+    description: PAGES.leaderboard.description,
+    path: '/leaderboard',
+  });
+}
 
 // List leads: a ranking is read by scanning, and the card stack shows one
 // player at a time.
@@ -67,7 +71,7 @@ function ListView({ players }: { players: BIQLeaderboardEntry[] }) {
             <span className="biq-rank" style={{ fontSize: 14 }}>
               {String(index + 1).padStart(2, '0')}
             </span>
-            <SubjectPhoto id={player.id} name={player.name} size={40} />
+            <SubjectPhoto id={player.id} name={player.name} size={40} decorative />
             <span style={{ minWidth: 0 }}>
               <span className="biq-ledger-name">{player.name}</span>
               <span className="biq-ledger-meta">
@@ -301,7 +305,7 @@ export default async function LeaderboardPage({
         )}
       </section>
 
-      <SpeedInsights />
+      <SpeedInsightsWhenAllowed />
     </main>
   );
 }

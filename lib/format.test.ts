@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatLongDate,
   firstShowing,
   formatPct,
   formatShortDate,
@@ -106,5 +107,18 @@ describe('matchLabel', () => {
     expect(matchLabel(10.1)).toBe('Close match');
     expect(matchLabel(16)).toBe('Close match');
     expect(matchLabel(16.4)).toBe('Loose match');
+  });
+});
+
+describe('formatLongDate', () => {
+  it('spells out the month', () => {
+    expect(formatLongDate('2026-12-20')).toBe('December 20, 2026');
+    expect(formatLongDate('2027-01-05T10:00:00Z')).toBe('January 5, 2027');
+  });
+
+  it('is null for anything else', () => {
+    expect(formatLongDate(null)).toBeNull();
+    expect(formatLongDate('soon')).toBeNull();
+    expect(formatLongDate('2026-13-01')).toBeNull();
   });
 });

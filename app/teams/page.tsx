@@ -4,13 +4,14 @@ export const revalidate = 300;
 
 import { fetchCachedJSON, fetchCurrentSeason } from '@/lib/api';
 import { pageMetadata } from '@/lib/site';
+import { PAGES } from '@/lib/meta';
 import type { TeamLeaderboardEntry } from '@/lib/types';
 import { SectionHeader } from '@/components/biq/BiqKit';
 import { TeamIndex } from '@/components/TeamIndex';
 
 export const metadata = pageMetadata({
-  title: 'NBA teams',
-  description: 'Every NBA team ranked by net rating, with record, offense, defense and a dashboard for each.',
+  title: PAGES.teams.title,
+  description: PAGES.teams.description,
   path: '/teams',
 });
 

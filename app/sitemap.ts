@@ -1,13 +1,15 @@
 import type { MetadataRoute } from 'next';
-import { fetchCachedJSON } from '@/lib/api';
-import { SITE_URL } from '@/lib/site';
+import { fetchCachedJSON, fetchSeasonInfo } from '@/lib/api';
+import { LEGAL_UPDATED, SITE_URL } from '@/lib/site';
 import type { PlayerDirectoryPage, TeamSearchResult } from '@/lib/types';
 
-// Rebuilt hourly so a backend outage at build time only costs an hour of a
-// sitemap that lists the static routes alone.
+// Rebuilt hourly, so a nightly data load shows up within the hour, and a
+// backend outage at build time only costs an hour of a sitemap that lists the
+// static routes alone.
 export const revalidate = 3600;
 
 const STATIC_ROUTES = ['/', '/leaderboard', '/players', '/teams', '/compare', '/model'];
+const LEGAL_ROUTES = ['/privacy', '/terms', '/contact'];
 const PLAYER_PAGE_SIZE = 500;
 
 // Only players with games this season: a profile with no stats is a thin page.
@@ -40,26 +42,39 @@ async function orEmpty(label: string, load: () => Promise<number[]>): Promise<nu
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [playerIds, teamIds] = await Promise.all([
+  const [playerIds, teamIds, info] = await Promise.all([
     orEmpty('players', fetchPlayerIds),
     orEmpty('teams', fetchTeamIds),
+    fetchSeasonInfo(),
   ]);
+  // Data pages change when a game is loaded: their lastmod is the latest game
+  // on record. Without it (API down), leave lastmod off rather than guess.
+  const lastModified = info?.dataThrough ?? undefined;
 
   return [
     ...STATIC_ROUTES.map((path) => ({
       url: `${SITE_URL}${path === '/' ? '' : path}`,
+      lastModified,
       changeFrequency: 'daily' as const,
       priority: path === '/' ? 1 : 0.8,
     })),
     ...playerIds.map((id) => ({
       url: `${SITE_URL}/players/${id}`,
+      lastModified,
       changeFrequency: 'daily' as const,
       priority: 0.6,
     })),
     ...teamIds.map((id) => ({
       url: `${SITE_URL}/teams/${id}`,
+      lastModified,
       changeFrequency: 'daily' as const,
       priority: 0.5,
+    })),
+    ...LEGAL_ROUTES.map((path) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified: LEGAL_UPDATED,
+      changeFrequency: 'yearly' as const,
+      priority: 0.2,
     })),
   ];
 }

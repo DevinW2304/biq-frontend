@@ -27,6 +27,8 @@ export function SubjectPhoto({
   name,
   size,
   cutout = false,
+  decorative = false,
+  priority = false,
 }: {
   id: number;
   name: string;
@@ -34,6 +36,12 @@ export function SubjectPhoto({
   size: number;
   /** Show the cutout as it is, at its own proportions, with no frame. */
   cutout?: boolean;
+  /** The name is printed right beside it (a row, a card, a search option):
+   *  hide the photo from screen readers so they don't read the name twice. */
+  decorative?: boolean;
+  /** The page's main image (a profile header): load it right away instead of
+   *  lazily, since it's what the page is waiting to paint. */
+  priority?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const framed = !cutout || failed;
@@ -55,8 +63,7 @@ export function SubjectPhoto({
     >
       {failed ? (
         <span
-          role="img"
-          aria-label={`${name} (no headshot)`}
+          {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': `${name} (no headshot)` })}
           className="biq-mono"
           style={{ fontSize: Math.max(10, Math.round(size * 0.3)), letterSpacing: '0.04em', color: 'var(--fog)' }}
         >
@@ -65,9 +72,10 @@ export function SubjectPhoto({
       ) : (
         <Image
           src={getPlayerHeadshotUrl(id)}
-          alt={`${name} headshot`}
+          alt={decorative ? '' : `${name} headshot`}
           width={width}
           height={size}
+          priority={priority}
           onError={() => setFailed(true)}
           // Fill the box inside its border. Sized to `size`, the reset's
           // max-width squeezed it 2px narrower than tall, and next/image

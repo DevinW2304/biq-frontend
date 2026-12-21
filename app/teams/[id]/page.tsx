@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { ApiError, fetchCachedJSON, fetchSeasonInfo } from '@/lib/api';
 import { formatPct, formatShortDate, formatSigned, isLowSample, joinMeta, knownPosition, LOW_SAMPLE_NOTE, ordinal, signedColor } from '@/lib/format';
 import { pageMetadata } from '@/lib/site';
+import { teamDescription, teamTitle } from '@/lib/meta';
 import { TeamFactor, TeamLineup, TeamProfile, TeamRosterPlayer } from '@/lib/types';
 import { InfoTip } from '@/components/biq/InfoTip';
 import { MeterBar, SectionHeader } from '@/components/biq/BiqKit';
@@ -131,7 +132,7 @@ function Roster({ roster }: { roster: TeamRosterPlayer[] }) {
             return (
               <tr key={player.id}>
                 <td className="biq-hide-sm" style={{ width: 44, paddingRight: 12 }}>
-                  <SubjectPhoto id={player.id} name={player.name} size={36} />
+                  <SubjectPhoto id={player.id} name={player.name} size={36} decorative />
                 </td>
                 <td style={{ fontFamily: 'var(--font-body)', whiteSpace: 'normal' }}>
                   <Link href={`/players/${player.id}`} className="biq-link" style={{ color: 'var(--ink)', fontWeight: 600, fontSize: 15 }}>
@@ -200,9 +201,10 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   try {
     const team = await fetchTeam(params.id);
     return pageMetadata({
-      title: `${team.name} dashboard`,
-      description: `${team.name} (${team.conference}, ${team.division}): season record, efficiency profile and roster BIQ.`,
+      title: teamTitle(team),
+      description: teamDescription(team),
       path: `/teams/${team.id}`,
+      image: `/teams/${team.id}/opengraph-image`,
     });
   } catch (error) {
     return { title: error instanceof ApiError && error.isNotFound ? 'Team not found' : 'Team dashboard' };

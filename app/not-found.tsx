@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { PlayerSearchBar } from '@/components/PlayerSearchBar';
 
 export const metadata: Metadata = {
-  title: 'Page not found',
+  title: 'Page Not Found',
   robots: { index: false },
 };
 

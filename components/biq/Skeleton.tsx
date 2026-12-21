@@ -40,31 +40,53 @@ export function LoadingPage({ label, children }: { label: string; children: Reac
   );
 }
 
-/** Rows of a table or ledger: a photo, a name and a number. */
+/** A page's head, shaped like .biq-page-head: eyebrow, title, intro lines. */
+export function SkeletonPageHead({
+  title = 'min(420px, 70vw)',
+  lines = 2,
+  children,
+}: {
+  title?: CSSProperties['width'];
+  lines?: number;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="biq-page-head">
+      <Skeleton width={120} height={11} />
+      <Skeleton width={title} height={44} style={{ marginTop: 12 }} />
+      {Array.from({ length: lines }, (_, i) => (
+        <Skeleton key={i} width={i === lines - 1 ? 'min(420px, 70%)' : 'min(620px, 100%)'} height={15} style={{ marginTop: i ? 10 : 16 }} />
+      ))}
+      {children}
+    </section>
+  );
+}
+
+/** Rows of a ledger, shaped like .biq-ledger-link: rank, photo, name, score. */
 export function SkeletonRows({ rows = 8, photo = true }: { rows?: number; photo?: boolean }) {
   return (
-    <div style={{ marginTop: 24 }}>
+    <div style={{ marginTop: 16, borderTop: '1px solid var(--line)' }}>
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}
-          style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 0', borderBottom: '1px solid var(--line)' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px', borderBottom: '1px solid var(--line)' }}
         >
-          {photo ? <Skeleton width={36} height={36} radius={8} /> : null}
-          <Skeleton width={`${28 + ((i * 17) % 24)}%`} height={14} />
+          <Skeleton width={22} height={12} />
+          {photo ? <Skeleton width={40} height={40} radius={8} /> : null}
+          <Skeleton width={`${28 + ((i * 17) % 24)}%`} height={15} />
           <span style={{ flex: 1 }} />
-          <Skeleton width={56} height={14} />
+          <Skeleton width={64} height={18} />
         </div>
       ))}
     </div>
   );
 }
 
-/** A section heading: small label over a title. */
+/** A section heading, shaped like SectionHeader: a rule, then the title. */
 export function SkeletonHeading() {
   return (
-    <div style={{ paddingTop: 40 }}>
-      <Skeleton width={160} height={10} />
-      <Skeleton width={260} height={28} style={{ marginTop: 12 }} />
+    <div className="biq-section-head" style={{ marginTop: 40 }}>
+      <Skeleton width={220} height={22} />
     </div>
   );
 }

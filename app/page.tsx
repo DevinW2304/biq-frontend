@@ -6,26 +6,28 @@ export const revalidate = 300;
 
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { PAGES } from '@/lib/meta';
 import { PlayerSearchBar } from '@/components/PlayerSearchBar';
+import { MobileSearchBar } from '@/components/MobileSearchBar';
 import { BiqTicker } from '@/components/BiqTicker';
 import { fetchLeaders, fetchSeasonInfo } from '@/lib/api';
 import { formatShortDate } from '@/lib/format';
 import { BIQLeaderboardEntry } from '@/lib/types';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+import { SpeedInsightsWhenAllowed } from '@/components/Analytics';
 import { JsonLd } from '@/components/JsonLd';
 import { StartingFive } from '@/components/StartingFive';
 import { nextInLine, startingFive } from '@/lib/lineup';
 
 export const metadata: Metadata = {
-  title: { absolute: 'BIQ // Basketball Intelligence' },
-  description: SITE_DESCRIPTION,
+  title: { absolute: PAGES.home.title },
+  description: PAGES.home.description,
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
-    title: 'BIQ // Basketball Intelligence',
-    description: SITE_DESCRIPTION,
+    title: PAGES.home.title,
+    description: PAGES.home.description,
     url: '/',
   },
 };
@@ -92,15 +94,15 @@ export default async function HomePage() {
             </Link>
           </p>
 
-          <div style={{ maxWidth: 460, marginTop: 4 }}>
+          <div id="home-search" style={{ maxWidth: 460, marginTop: 4 }}>
             <PlayerSearchBar />
           </div>
 
           <p className="biq-home-links">
-            <Link href={compareHref} className="biq-btn-ghost">
+            <Link href={compareHref} className="biq-btn-ghost" data-umami-event="cta_click" data-umami-event-cta="compare">
               Compare two players
             </Link>
-            <Link href="/players" className="biq-btn-ghost">
+            <Link href="/players" className="biq-btn-ghost" data-umami-event="cta_click" data-umami-event-cta="browse_players">
               Browse every player
             </Link>
           </p>
@@ -119,7 +121,7 @@ export default async function HomePage() {
             <h2 id="biq-board-label" className="biq-display biq-board-title">
               Top {board.length}
             </h2>
-            <Link href="/leaderboard" className="biq-btn-ghost biq-btn-sm">
+            <Link href="/leaderboard" className="biq-btn-ghost biq-btn-sm" data-umami-event="cta_click" data-umami-event-cta="full_leaderboard">
               Full leaderboard
             </Link>
           </div>
@@ -152,13 +154,14 @@ export default async function HomePage() {
 
       {/* ---------------- 3. HOW IT WORKS ---------------- */}
       <div style={{ padding: '0 0 72px' }}>
-        <Link href="/model" className="biq-next">
+        <Link href="/model" className="biq-next" data-umami-event="cta_click" data-umami-event-cta="how_biq_works">
           <span className="biq-next-title">How BIQ works</span>
           <span aria-hidden="true" className="biq-next-arrow">→</span>
         </Link>
       </div>
 
-      <SpeedInsights />
+      <MobileSearchBar searchId="home-search" />
+      <SpeedInsightsWhenAllowed />
     </main>
   );
 }

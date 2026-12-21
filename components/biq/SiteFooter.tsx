@@ -1,28 +1,24 @@
+import Link from 'next/link';
 import { fetchSeasonInfo } from '@/lib/api';
 import { formatShortDate } from '@/lib/format';
+import { PrivacyChoicesButton } from '@/components/ConsentBanner';
 
-// Global footer: one quiet line on every page, including how current the
-// numbers are so no one has to guess whether last night is in them.
+const LINKS = [
+  { href: '/privacy', label: 'Privacy' },
+  { href: '/terms', label: 'Terms' },
+  { href: '/contact', label: 'Contact' },
+];
+
+// Global footer: how current the numbers are, so no one has to guess whether
+// last night is in them, then the policy and contact links.
 export async function SiteFooter() {
   const info = await fetchSeasonInfo();
   const season = info?.season ?? null;
   const dataThrough = formatShortDate(info?.dataThrough);
 
   return (
-    <footer style={{ borderTop: '1px solid var(--line)', background: 'var(--paper)' }}>
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: '0 auto',
-          padding: '24px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          gap: 8,
-          fontSize: 13,
-          color: 'var(--fog)',
-        }}
-      >
+    <footer className="biq-footer">
+      <div className="biq-footer-inner">
         <span>
           BIQ, the Basketball Intelligence Quotient.{season ? ` ${season} season.` : ''}
         </span>
@@ -30,6 +26,14 @@ export async function SiteFooter() {
           {dataThrough ? `Games through ${dataThrough}. ` : ''}All evaluations are current-season only.
         </span>
       </div>
+      <nav aria-label="Site policies" className="biq-footer-inner biq-footer-links">
+        {LINKS.map((link) => (
+          <Link key={link.href} href={link.href} className="biq-footer-link">
+            {link.label}
+          </Link>
+        ))}
+        <PrivacyChoicesButton />
+      </nav>
     </footer>
   );
 }

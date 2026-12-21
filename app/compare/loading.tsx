@@ -1,13 +1,10 @@
 // Shown while a comparison loads: the two player cards side by side.
-import { LoadingPage, Skeleton } from '@/components/biq/Skeleton';
+import { LoadingPage, Skeleton, SkeletonPageHead } from '@/components/biq/Skeleton';
 
 export default function Loading() {
   return (
     <LoadingPage label="Loading the comparison">
-      <section style={{ padding: '56px 0 24px' }}>
-        <Skeleton width={160} height={10} />
-        <Skeleton width="min(460px, 80vw)" height={60} style={{ marginTop: 14 }} />
-      </section>
+      <SkeletonPageHead title="min(460px, 80vw)" lines={1} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, paddingBottom: 88 }}>
         {[0, 1].map((i) => (
           <div key={i} className="biq-card" style={{ padding: 28 }}>

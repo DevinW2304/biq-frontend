@@ -14,7 +14,7 @@ export function SimilarPlayers({ playerId, players }: { playerId: number; player
     <ul className="biq-similar">
       {players.map((match) => (
         <li key={match.id} className="biq-similar-item">
-          <SubjectPhoto id={match.id} name={match.name} size={48} />
+          <SubjectPhoto id={match.id} name={match.name} size={48} decorative />
           <div style={{ minWidth: 0 }}>
             <Link href={`/players/${match.id}`} className="biq-link" style={{ color: 'var(--ink)', fontWeight: 600, fontSize: 15 }}>
               {match.name}

@@ -38,13 +38,14 @@ function pageHref(q: string, page: number) {
 import { SectionHeader } from '@/components/biq/BiqKit';
 import { SubjectPhoto } from '@/components/biq/SubjectPhoto';
 import { joinMeta, knownPosition } from '@/lib/format';
+import { PAGES } from '@/lib/meta';
 
 export function generateMetadata({ searchParams }: { searchParams: { q?: string } }): Metadata {
   // Search results are thin, near-duplicate pages; keep them out of the index
   // but let crawlers follow through to the profiles.
   return pageMetadata({
-    title: 'NBA player index',
-    description: 'Search every active NBA player and open their BIQ profile.',
+    title: PAGES.players.title,
+    description: PAGES.players.description,
     path: '/players',
     noindex: Boolean(searchParams.q?.trim()),
   });
@@ -139,7 +140,7 @@ export default async function PlayersPage({
                   <span className="biq-rank" style={{ fontSize: 14 }}>
                     {String(offset + index + 1).padStart(2, '0')}
                   </span>
-                  <SubjectPhoto id={player.id} name={player.name} size={40} />
+                  <SubjectPhoto id={player.id} name={player.name} size={40} decorative />
                   <span style={{ minWidth: 0 }}>
                     <span className="biq-ledger-name">{player.name}</span>
                     <span className="biq-ledger-meta">
